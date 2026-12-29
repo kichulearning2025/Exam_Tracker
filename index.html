@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plus Two SCERT Board Exam Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; transition: background-color 0.3s ease, color 0.3s ease; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    .dark ::-webkit-scrollbar-thumb { background: #334155; }
+    .progress-ring-circle {
+      transition: stroke-dashoffset 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+    .fade-in { animation: fadeIn 0.25s ease-out forwards; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased selection:bg-indigo-500 selection:text-white">
+
+  <!-- Stream Selection Landing Window -->
+  <div id="streamSelectorScreen" class="min-h-screen flex flex-col justify-between px-4 sm:px-6 lg:px-8 py-6">
+    <div class="max-w-5xl w-full mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-emerald-500 flex items-center justify-center text-white shadow-md shadow-indigo-500/20">
+          <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <span class="text-base font-bold tracking-tight">Plus Two SCERT Tracker</span>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Kerala Board Exam Preparation</p>
+        </div>
+      </div>
+      <button id="landingThemeToggleBtn" class="p-2.5 rounded-xl text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors border border-slate-200 dark:border-slate-800 shadow-sm" aria-label="Toggle Theme">
+        <i data-lucide="moon" class="w-5 h-5 dark:hidden"></i>
+        <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+      </button>
+    </div>
+
+    <div class="max-w-4xl w-full mx-auto my-auto py-10 space-y-8 fade-in">
+      <div class="text-center space-y-3">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/50">
+          Select Your Stream
+        </span>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+          Computer or Biology?
+        </h1>
+        <p class="text-sm sm:text-base text-slate-500 dark:text-slate-400 max-w-xl mx-auto">
+          Choose your Plus Two SCERT stream to open its dedicated chapter checklist and progress dashboard. Your progress is saved separately for each stream.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Computer Science Stream Card -->
+        <button onclick="chooseStream('computer')" class="group text-left bg-white dark:bg-slate-900 rounded-3xl p-7 border-2 border-slate-200 dark:border-slate-800 hover:border-rose-500 dark:hover:border-rose-500 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between gap-6">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <div class="w-14 h-14 rounded-2xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center group-hover:scale-105 transition-transform">
+                <i data-lucide="cpu" class="w-7 h-7"></i>
+              </div>
+              <span id="computerPreviewBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">0% Done</span>
+            </div>
+            <div>
+              <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">Computer Science</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Physics, Chemistry, Mathematics &amp; Computer Science</p>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">Physics (14)</span>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">Chemistry (10)</span>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">Maths (13)</span>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">Computer Science (12)</span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-800 text-sm font-bold text-rose-600 dark:text-rose-400">
+            <span>Open Computer Tracker</span>
+            <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+          </div>
+        </button>
+
+        <!-- Biology Stream Card -->
+        <button onclick="chooseStream('biology')" class="group text-left bg-white dark:bg-slate-900 rounded-3xl p-7 border-2 border-slate-200 dark:border-slate-800 hover:border-teal-500 dark:hover:border-teal-500 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between gap-6">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <div class="w-14 h-14 rounded-2xl bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 flex items-center justify-center group-hover:scale-105 transition-transform">
+                <i data-lucide="dna" class="w-7 h-7"></i>
+              </div>
+              <span id="biologyPreviewBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">0% Done</span>
+            </div>
+            <div>
+              <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">Biology</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Physics, Chemistry, Mathematics, Botany &amp; Zoology</p>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">Physics (14)</span>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">Chemistry (10)</span>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">Maths (13)</span>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-lime-50 text-lime-800 dark:bg-lime-950/60 dark:text-lime-300">Botany (5)</span>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 dark:bg-teal-950/60 dark:text-teal-300">Zoology (8)</span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-800 text-sm font-bold text-teal-600 dark:text-teal-400">
+            <span>Open Biology Tracker</span>
+            <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <div class="max-w-5xl w-full mx-auto text-center text-xs text-slate-400 dark:text-slate-500">
+      LocalStorage enabled • Switch streams anytime from the tracker header
+    </div>
+  </div>
+
+  <!-- Tracker Application Screen -->
+  <div id="trackerScreen" class="hidden min-h-screen">
+    <header class="sticky top-0 z-40 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="switchStreamBtn" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors border border-slate-200 dark:border-slate-700 flex-shrink-0" title="Switch between Computer and Biology">
+            <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Stream</span>
+          </button>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 id="trackerTitle" class="text-base sm:text-lg font-bold tracking-tight leading-tight truncate">Plus Two SCERT Tracker</h1>
+              <span id="streamPill" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-300 flex-shrink-0">Stream</span>
+            </div>
+            <p id="headerSubtitle" class="text-xs text-slate-500 dark:text-slate-400 font-medium truncate">Kerala Board Exam Prep</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+          <button id="openResetModalBtn" class="flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 dark:hover:bg-rose-900/50 rounded-lg transition-colors border border-rose-200/60 dark:border-rose-800/40">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Reset</span>
+          </button>
+          <button id="themeToggleBtn" class="p-2 rounded-lg text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors border border-slate-200 dark:border-slate-700" aria-label="Toggle Theme">
+            <i data-lucide="moon" class="w-5 h-5 dark:hidden"></i>
+            <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row items-center gap-6">
+          <div class="relative w-36 h-36 flex-shrink-0 flex items-center justify-center">
+            <svg class="w-full h-full" viewBox="0 0 120 120">
+              <circle class="text-slate-100 dark:text-slate-800 stroke-current" stroke-width="10" fill="transparent" r="52" cx="60" cy="60"/>
+              <circle id="overallProgressRing" class="text-indigo-600 dark:text-indigo-500 stroke-current progress-ring-circle" stroke-width="10" stroke-linecap="round" fill="transparent" r="52" cx="60" cy="60" stroke-dasharray="326.73" stroke-dashoffset="326.73"/>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+              <span id="overallPercentText" class="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">0%</span>
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Overall</span>
+            </div>
+          </div>
+          <div class="flex-1 text-center sm:text-left space-y-3 w-full">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900 dark:text-white">Exam Readiness</h2>
+              <p id="overallSubtitle" class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Start checking off chapters to build momentum!</p>
+            </div>
+            <div class="grid grid-cols-2 gap-3 pt-1">
+              <div class="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-3 border border-slate-100 dark:border-slate-700/50">
+                <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Completed</p>
+                <p id="overallCompletedCount" class="text-xl font-bold text-indigo-600 dark:text-indigo-400">0</p>
+              </div>
+              <div class="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-3 border border-slate-100 dark:border-slate-700/50">
+                <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Remaining</p>
+                <p id="overallRemainingCount" class="text-xl font-bold text-slate-700 dark:text-slate-300">0</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+            <div class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center mb-3">
+              <i data-lucide="book-open" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <p id="metricTotal" class="text-2xl font-extrabold text-slate-900 dark:text-white">0</p>
+              <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-0.5">Total Chapters</p>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-3">
+              <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <p id="metricCompleted" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">0</p>
+              <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-0.5">Completed</p>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+            <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-3">
+              <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <p id="metricInProgress" class="text-2xl font-extrabold text-amber-600 dark:text-amber-400">0</p>
+              <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-0.5">In Progress</p>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+            <div class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center mb-3">
+              <i data-lucide="clock" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <p id="metricNotStarted" class="text-2xl font-extrabold text-slate-700 dark:text-slate-300">0</p>
+              <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-0.5">Not Started</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Subjects Progress</h2>
+          <button id="showAllSubjectsBtn" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline hidden">Show All Subjects</button>
+        </div>
+        <div id="subjectCardsContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </section>
+
+      <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
+        <div class="relative flex-1 max-w-md">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input type="text" id="searchInput" placeholder="Search chapters..." class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-all placeholder:text-slate-400">
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2" id="statusFilters">
+          <button data-status="all" class="status-pill active px-3.5 py-2 rounded-xl text-xs font-semibold transition-all bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-sm">All Chapters</button>
+          <button data-status="completed" class="status-pill px-3.5 py-2 rounded-xl text-xs font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">Completed</button>
+          <button data-status="pending" class="status-pill px-3.5 py-2 rounded-xl text-xs font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">Pending</button>
+          <button data-status="revision" class="status-pill px-3.5 py-2 rounded-xl text-xs font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">Needs Revision</button>
+        </div>
+      </section>
+
+      <section id="checklistsContainer" class="space-y-6 pb-12"></section>
+    </main>
+  </div>
+
+  
+  <!-- Physics PYQ PDF Modal -->
+  <div id="pyqModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden fade-in">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 bg-indigo-50/70 dark:bg-indigo-950/40">
+        <div class="min-w-0">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Physics PYQ Bank (2022–2026)</p>
+          <h3 id="pyqModalTitle" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate">Chapter PYQs</h3>
+          <p id="pyqModalFile" class="text-xs text-slate-500 dark:text-slate-400 truncate"></p>
+        </div>
+        <button onclick="closePyqModal()" class="p-2 rounded-lg text-slate-500 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors" aria-label="Close PYQ Modal">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="pyqModalBody" class="p-5 overflow-y-auto space-y-3 text-sm text-slate-700 dark:text-slate-200"></div>
+      <div class="px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 bg-slate-50 dark:bg-slate-900/80">
+        <span id="pyqModalStatus" class="text-xs text-slate-500 dark:text-slate-400"></span>
+        <div class="flex items-center gap-2">
+          <button onclick="window.print()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors">Print / Save PDF</button>
+          <button onclick="closePyqModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 transition-colors">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Modal -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-5 fade-in">
+      <div class="flex items-start gap-4">
+        <div class="w-12 h-12 rounded-xl bg-rose-100 dark:bg-rose-950/80 text-rose-600 dark:text-rose-400 flex items-center justify-center flex-shrink-0">
+          <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white">Reset Stream Progress?</h3>
+          <p id="resetModalDesc" class="text-sm text-slate-500 dark:text-slate-400 mt-1">This will permanently clear all checked chapters, sub-milestones, confidence levels, and custom notes for this stream.</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-3 pt-2">
+        <button id="cancelResetBtn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">Cancel</button>
+        <button id="confirmResetBtn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition-colors shadow-sm shadow-rose-500/20">Yes, Reset Stream</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-semibold">
+      <i id="toastIcon" data-lucide="sparkles" class="w-4 h-4 text-amber-400 dark:text-amber-600"></i>
+      <span id="toastMessage">Saved!</span>
+    </div>
+  </div>
+
+  <script>
+    const SUBJECT_CATALOG = {
+      physics: {
+        id: 'physics', name: 'Physics', icon: 'atom',
+        accent: { text: 'text-indigo-600 dark:text-indigo-400', bg: 'bg-indigo-50 dark:bg-indigo-950/50', border: 'border-indigo-200 dark:border-indigo-800/60', bar: 'bg-indigo-600 dark:bg-indigo-500', ring: 'ring-indigo-500', badge: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-300' },
+        chapters: [
+          "Electric Charges and Fields", "Electrostatic Potential and Capacitance", "Current Electricity",
+          "Moving Charges and Magnetism", "Magnetism and Matter", "Electromagnetic Induction",
+          "Alternating Current", "Electromagnetic Waves", "Ray Optics and Optical Instruments",
+          "Wave Optics", "Dual Nature of Radiation and Matter", "Atoms", "Nuclei", "Semiconductor Electronics"
+        ]
+      },
+      chemistry: {
+        id: 'chemistry', name: 'Chemistry', icon: 'flask-conical',
+        accent: { text: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-950/50', border: 'border-emerald-200 dark:border-emerald-800/60', bar: 'bg-emerald-600 dark:bg-emerald-500', ring: 'ring-emerald-500', badge: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300' },
+        chapters: [
+          "Solutions", "Electrochemistry", "Chemical Kinetics", "The d- and f-Block Elements",
+          "Coordination Compounds", "Haloalkanes and Haloarenes", "Alcohols, Phenols and Ethers",
+          "Aldehydes, Ketones and Carboxylic Acids", "Amines", "Biomolecules"
+        ]
+      },
+      maths: {
+        id: 'maths', name: 'Mathematics', icon: 'sigma',
+        accent: { text: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-50 dark:bg-amber-950/50', border: 'border-amber-200 dark:border-amber-800/60', bar: 'bg-amber-500 dark:bg-amber-500', ring: 'ring-amber-500', badge: 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300' },
+        chapters: [
+          "Relations and Functions", "Inverse Trigonometric Functions", "Matrices", "Determinants",
+          "Continuity and Differentiability", "Application of Derivatives", "Integrals",
+          "Application of Integrals", "Differential Equations", "Vector Algebra",
+          "Three Dimensional Geometry", "Linear Programming", "Probability"
+        ]
+      },
+      cs: {
+        id: 'cs', name: 'Computer Science', icon: 'cpu',
+        accent: { text: 'text-rose-600 dark:text-rose-400', bg: 'bg-rose-50 dark:bg-rose-950/50', border: 'border-rose-200 dark:border-rose-800/60', bar: 'bg-rose-600 dark:bg-rose-500', ring: 'ring-rose-500', badge: 'bg-rose-100 text-rose-700 dark:bg-rose-900/60 dark:text-rose-300' },
+        chapters: [
+          "Structures and Pointers", "Concepts of Object-Oriented Programming", "Data Structures and Operations",
+          "Web Technology", "Web Designing using HTML", "Client Side Scripting using JavaScript",
+          "Web Hosting", "Database Management System", "Structured Query Language",
+          "Server Side Scripting using PHP", "Advances in Computing", "ICT and Society"
+        ]
+      },
+      botany: {
+        id: 'botany', name: 'Botany', icon: 'sprout',
+        accent: { text: 'text-lime-600 dark:text-lime-400', bg: 'bg-lime-50 dark:bg-lime-950/50', border: 'border-lime-200 dark:border-lime-800/60', bar: 'bg-lime-600 dark:bg-lime-500', ring: 'ring-lime-500', badge: 'bg-lime-100 text-lime-800 dark:bg-lime-900/60 dark:text-lime-300' },
+        chapters: [
+          "Sexual Reproduction in Flowering Plants",
+          "Biotechnology: Principles and Processes",
+          "Biotechnology and Its Applications",
+          "Organisms and Populations",
+          "Ecosystem"
+        ]
+      },
+      zoology: {
+        id: 'zoology', name: 'Zoology', icon: 'dna',
+        accent: { text: 'text-teal-600 dark:text-teal-400', bg: 'bg-teal-50 dark:bg-teal-950/50', border: 'border-teal-200 dark:border-teal-800/60', bar: 'bg-teal-600 dark:bg-teal-500', ring: 'ring-teal-500', badge: 'bg-teal-100 text-teal-800 dark:bg-teal-900/60 dark:text-teal-300' },
+        chapters: [
+          "Human Reproduction",
+          "Reproductive Health",
+          "Principles of Inheritance and Variation",
+          "Molecular Basis of Inheritance",
+          "Evolution",
+          "Human Health and Disease",
+          "Microbes in Human Welfare",
+          "Biodiversity and Conservation"
+        ]
+      }
+    };
+
+    const STREAMS = {
+      computer: {
+        label: 'Computer Science',
+        badgeClass: 'bg-rose-100 text-rose-700 dark:bg-rose-900/60 dark:text-rose-300',
+        subjects: ['physics', 'chemistry', 'maths', 'cs']
+      },
+      biology: {
+        label: 'Biology',
+        badgeClass: 'bg-teal-100 text-teal-800 dark:bg-teal-900/60 dark:text-teal-300',
+        subjects: ['physics', 'chemistry', 'maths', 'botany', 'zoology']
+      }
+    };
+
+    const STORAGE_KEY = 'scert_plustwo_streams_v1';
+    const THEME_KEY = 'scert_plustwo_theme';
+
+    let store = loadStore();
+    let currentStream = null; // null = landing selector screen, 'computer' or 'biology'
+    let activeSubjectFilter = 'all';
+    let activeStatusFilter = 'all';
+    let searchQuery = '';
+    let openNoteKey = null;
+
+    function getChapterKey(subjectId, index) { return `${subjectId}-${index}`; }
+    function createDefaultChapterState() {
+      return { done: false, notesRead: false, pyqsDone: false, revised: false, confidence: '', note: '' };
+    }
+
+    function loadStore() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { computer: {}, biology: {} };
+    }
+
+    function saveStore() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (e) {}
+    }
+
+    function getStreamSubjects(streamKey) {
+      return STREAMS[streamKey].subjects.map(id => SUBJECT_CATALOG[id]);
+    }
+
+    function getStreamState(streamKey) {
+      if (!store[streamKey]) store[streamKey] = {};
+      return store[streamKey];
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+    }
+
+    document.getElementById('landingThemeToggleBtn').addEventListener('click', toggleTheme);
+    document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
+
+    let toastTimer = null;
+    function showToast(msg, icon = 'check-circle-2') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      document.getElementById('toastIcon').setAttribute('data-lucide', icon);
+      lucide.createIcons();
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 2600);
+    }
+
+    function triggerCelebration(message) {
+      showToast(message, 'party-popper');
+      if (typeof confetti === 'function') confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+    }
+
+    function calculateStreamStats(streamKey) {
+      const subjects = getStreamSubjects(streamKey);
+      const sState = getStreamState(streamKey);
+      let total = 0, completed = 0, inProgress = 0, notStarted = 0;
+      const subjectStats = {};
+
+      subjects.forEach(sub => {
+        let sTotal = sub.chapters.length, sDone = 0;
+        sub.chapters.forEach((_, idx) => {
+          const st = sState[getChapterKey(sub.id, idx)] || createDefaultChapterState();
+          total++;
+          if (st.done) { completed++; sDone++; }
+          else if (st.notesRead || st.pyqsDone || st.revised) inProgress++;
+          else notStarted++;
+        });
+        subjectStats[sub.id] = { total: sTotal, completed: sDone, percent: sTotal ? Math.round((sDone / sTotal) * 100) : 0 };
+      });
+
+      return {
+        total, completed, inProgress, notStarted,
+        remaining: total - completed,
+        percent: total ? Math.round((completed / total) * 100) : 0,
+        subjectStats
+      };
+    }
+
+    function renderLandingPreviews() {
+      const compStats = calculateStreamStats('computer');
+      const bioStats = calculateStreamStats('biology');
+      document.getElementById('computerPreviewBadge').textContent = `${compStats.percent}% Done (${compStats.completed}/${compStats.total})`;
+      document.getElementById('biologyPreviewBadge').textContent = `${bioStats.percent}% Done (${bioStats.completed}/${bioStats.total})`;
+    }
+
+    window.chooseStream = function(streamKey) {
+      currentStream = streamKey;
+      activeSubjectFilter = 'all';
+      activeStatusFilter = 'all';
+      searchQuery = '';
+      openNoteKey = null;
+      document.getElementById('searchInput').value = '';
+      resetStatusPills();
+      document.getElementById('streamSelectorScreen').classList.add('hidden');
+      document.getElementById('trackerScreen').classList.remove('hidden');
+      renderApp();
+    };
+
+    document.getElementById('switchStreamBtn').addEventListener('click', () => {
+      currentStream = null;
+      document.getElementById('trackerScreen').classList.add('hidden');
+      document.getElementById('streamSelectorScreen').classList.remove('hidden');
+      renderLandingPreviews();
+      lucide.createIcons();
+    });
+
+    function resetStatusPills() {
+      document.querySelectorAll('.status-pill').forEach(b => {
+        const isAll = b.dataset.status === 'all';
+        b.classList.toggle('active', isAll);
+        b.classList.toggle('bg-slate-900', isAll);
+        b.classList.toggle('text-white', isAll);
+        b.classList.toggle('dark:bg-white', isAll);
+        b.classList.toggle('dark:text-slate-900', isAll);
+        b.classList.toggle('shadow-sm', isAll);
+        b.classList.toggle('bg-slate-100', !isAll);
+        b.classList.toggle('text-slate-600', !isAll);
+        b.classList.toggle('dark:bg-slate-800', !isAll);
+        b.classList.toggle('dark:text-slate-300', !isAll);
+      });
+    }
+
+    function renderDashboard(stats) {
+      const streamInfo = STREAMS[currentStream];
+      const subjects = getStreamSubjects(currentStream);
+
+      document.getElementById('streamPill').textContent = streamInfo.label;
+      document.getElementById('streamPill').className = `text-[11px] font-bold px-2 py-0.5 rounded-full flex-shrink-0 ${streamInfo.badgeClass}`;
+      document.getElementById('headerSubtitle').textContent = `Kerala Board Exam Prep • ${subjects.length} Subjects • ${stats.total} Chapters`;
+
+      const circumference = 2 * Math.PI * 52;
+      document.getElementById('overallProgressRing').style.strokeDashoffset = circumference - (stats.percent / 100) * circumference;
+      document.getElementById('overallPercentText').textContent = `${stats.percent}%`;
+      document.getElementById('overallCompletedCount').textContent = stats.completed;
+      document.getElementById('overallRemainingCount').textContent = stats.remaining;
+      document.getElementById('metricTotal').textContent = stats.total;
+      document.getElementById('metricCompleted').textContent = stats.completed;
+      document.getElementById('metricInProgress').textContent = stats.inProgress;
+      document.getElementById('metricNotStarted').textContent = stats.notStarted;
+      document.getElementById('showAllSubjectsBtn').classList.toggle('hidden', activeSubjectFilter === 'all');
+
+      const cardsContainer = document.getElementById('subjectCardsContainer');
+      cardsContainer.className = subjects.length === 5
+        ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4'
+        : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4';
+
+      cardsContainer.innerHTML = subjects.map(sub => {
+        const sStat = stats.subjectStats[sub.id];
+        const isActive = activeSubjectFilter === sub.id;
+        return `
+          <button onclick="selectSubjectFilter('${sub.id}')" class="text-left w-full bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 transition-all duration-200 ${isActive ? `ring-2 ${sub.accent.ring} shadow-md` : 'hover:shadow-md hover:-translate-y-0.5'} flex flex-col justify-between gap-4">
+            <div class="flex items-start justify-between w-full">
+              <div class="w-10 h-10 rounded-xl ${sub.accent.bg} ${sub.accent.text} flex items-center justify-center"><i data-lucide="${sub.icon}" class="w-5 h-5"></i></div>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full ${sub.accent.badge}">${sStat.percent}%</span>
+            </div>
+            <div class="w-full space-y-2">
+              <div class="flex items-baseline justify-between">
+                <h3 class="font-bold text-slate-900 dark:text-white text-sm sm:text-base">${sub.name}</h3>
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">${sStat.completed}/${sStat.total}</span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full ${sub.accent.bar} rounded-full transition-all duration-500" style="width: ${sStat.percent}%"></div>
+              </div>
+            </div>
+          </button>`;
+      }).join('');
+    }
+
+    window.selectSubjectFilter = function(subId) {
+      activeSubjectFilter = (activeSubjectFilter === subId) ? 'all' : subId;
+      renderApp();
+    };
+    document.getElementById('showAllSubjectsBtn').addEventListener('click', () => { activeSubjectFilter = 'all'; renderApp(); });
+    document.getElementById('searchInput').addEventListener('input', (e) => { searchQuery = e.target.value.trim().toLowerCase(); renderChecklists(); });
+
+    document.querySelectorAll('.status-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.status-pill').forEach(b => {
+          b.classList.remove('active', 'bg-slate-900', 'text-white', 'dark:bg-white', 'dark:text-slate-900', 'shadow-sm');
+          b.classList.add('bg-slate-100', 'text-slate-600', 'dark:bg-slate-800', 'dark:text-slate-300');
+        });
+        btn.classList.add('active', 'bg-slate-900', 'text-white', 'dark:bg-white', 'dark:text-slate-900', 'shadow-sm');
+        btn.classList.remove('bg-slate-100', 'text-slate-600', 'dark:bg-slate-800', 'dark:text-slate-300');
+        activeStatusFilter = btn.dataset.status;
+        renderChecklists();
+      });
+    });
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function renderChecklists() {
+      const subjects = getStreamSubjects(currentStream);
+      const sState = getStreamState(currentStream);
+      const container = document.getElementById('checklistsContainer');
+      let html = '', totalVisible = 0;
+
+      subjects.forEach(sub => {
+        if (activeSubjectFilter !== 'all' && activeSubjectFilter !== sub.id) return;
+        const items = sub.chapters.map((title, idx) => ({
+          title, idx, key: getChapterKey(sub.id, idx), st: sState[getChapterKey(sub.id, idx)] || createDefaultChapterState()
+        })).filter(ch => {
+          if (searchQuery && !ch.title.toLowerCase().includes(searchQuery) && !sub.name.toLowerCase().includes(searchQuery)) return false;
+          if (activeStatusFilter === 'completed' && !ch.st.done) return false;
+          if (activeStatusFilter === 'pending' && ch.st.done) return false;
+          if (activeStatusFilter === 'revision') {
+            const needsRev = (!ch.st.done && (ch.st.notesRead || ch.st.pyqsDone)) || (ch.st.done && !ch.st.revised) || ch.st.confidence === 'low';
+            if (!needsRev) return false;
+          }
+          return true;
+        });
+        if (!items.length) return;
+        totalVisible += items.length;
+        const subCompleted = sub.chapters.filter((_, idx) => (sState[getChapterKey(sub.id, idx)] || {}).done).length;
+
+        html += `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden fade-in">
+            <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between ${sub.accent.bg}">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-white dark:bg-slate-900 ${sub.accent.text} shadow-sm flex items-center justify-center"><i data-lucide="${sub.icon}" class="w-5 h-5"></i></div>
+                <div>
+                  <h3 class="font-bold text-slate-900 dark:text-white">${sub.name}</h3>
+                  <p class="text-xs font-medium text-slate-500 dark:text-slate-400">${subCompleted} of ${sub.chapters.length} chapters done</p>
+                </div>
+              </div>
+            </div>
+            <div class="divide-y divide-slate-100 dark:divide-slate-800/80">
+              ${items.map(ch => {
+                const isNoteOpen = openNoteKey === ch.key;
+                const confBadge = ch.st.confidence === 'high' ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300">High Conf</span>'
+                  : ch.st.confidence === 'medium' ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/60 dark:text-amber-300">Med Conf</span>'
+                  : ch.st.confidence === 'low' ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-900/60 dark:text-rose-300">Low Conf</span>' : '';
+                return `
+                  <div class="p-4 sm:px-5 transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-800/30">
+                    <div class="flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-4 justify-between">
+                      <div class="flex items-start sm:items-center gap-3.5 flex-1 min-w-0">
+                        <input type="checkbox" ${ch.st.done ? 'checked' : ''} onchange="toggleChapterField('${ch.key}', 'done', '${sub.id}')" class="mt-0.5 sm:mt-0 w-5 h-5 rounded-md border-slate-300 cursor-pointer accent-indigo-600">
+                        <div class="flex flex-wrap items-center gap-2">
+                          <span class="text-xs font-bold text-slate-400 w-5">${String(ch.idx + 1).padStart(2, '0')}</span>
+                          <span class="text-sm sm:text-[15px] font-semibold ${ch.st.done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-100'}">${escapeHtml(ch.title)}</span>
+                          ${confBadge}
+                        </div>
+                      </div>
+                      <div class="flex flex-wrap items-center gap-2 pl-8 lg:pl-0">
+                        <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border ${ch.st.notesRead ? `${sub.accent.bg} ${sub.accent.text} ${sub.accent.border}` : 'bg-white dark:bg-slate-900 text-slate-500 border-slate-200 dark:border-slate-700'}">
+                          <input type="checkbox" class="sr-only" ${ch.st.notesRead ? 'checked' : ''} onchange="toggleChapterField('${ch.key}', 'notesRead', '${sub.id}')">
+                          <i data-lucide="file-text" class="w-3.5 h-3.5"></i><span>Notes</span>
+                        </label>
+                        ${sub.id === 'physics' ? `
+                          <button type="button" onclick="openPhysicsPyq(${ch.idx}, '${escapeHtml(ch.title)}')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border ${ch.st.pyqsDone ? `${sub.accent.bg} ${sub.accent.text} ${sub.accent.border}` : 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 border-indigo-200 dark:border-indigo-800/60 hover:bg-indigo-50 dark:hover:bg-indigo-950/50'}">
+                            <i data-lucide="file-text" class="w-3.5 h-3.5"></i><span>PYQ PDF</span>
+                          </button>
+                          <label title="Mark PYQs completed" class="inline-flex items-center px-1.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border ${ch.st.pyqsDone ? `${sub.accent.bg} ${sub.accent.text} ${sub.accent.border}` : 'bg-white dark:bg-slate-900 text-slate-400 border-slate-200 dark:border-slate-700'}">
+                            <input type="checkbox" class="sr-only" ${ch.st.pyqsDone ? 'checked' : ''} onchange="toggleChapterField('${ch.key}', 'pyqsDone', '${sub.id}')">
+                            <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                          </label>
+                        ` : `
+                          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border ${ch.st.pyqsDone ? `${sub.accent.bg} ${sub.accent.text} ${sub.accent.border}` : 'bg-white dark:bg-slate-900 text-slate-500 border-slate-200 dark:border-slate-700'}">
+                            <input type="checkbox" class="sr-only" ${ch.st.pyqsDone ? 'checked' : ''} onchange="toggleChapterField('${ch.key}', 'pyqsDone', '${sub.id}')">
+                            <i data-lucide="layers" class="w-3.5 h-3.5"></i><span>PYQs</span>
+                          </label>
+                        ` }
+                        <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border ${ch.st.revised ? `${sub.accent.bg} ${sub.accent.text} ${sub.accent.border}` : 'bg-white dark:bg-slate-900 text-slate-500 border-slate-200 dark:border-slate-700'}">
+                          <input type="checkbox" class="sr-only" ${ch.st.revised ? 'checked' : ''} onchange="toggleChapterField('${ch.key}', 'revised', '${sub.id}')">
+                          <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i><span>Revised</span>
+                        </label>
+                        <button onclick="toggleNoteDrawer('${ch.key}')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border ${ch.st.note || isNoteOpen ? 'bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-slate-900' : 'bg-white dark:bg-slate-900 text-slate-500 border-slate-200 dark:border-slate-700'}">
+                          <i data-lucide="sticky-note" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">${ch.st.note ? 'Note' : 'Add Note'}</span>
+                        </button>
+                      </div>
+                    </div>
+                    ${isNoteOpen ? `
+                      <div class="mt-3 pl-8 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row gap-3 items-start sm:items-center fade-in">
+                        <div class="flex items-center gap-1.5 flex-shrink-0">
+                          <span class="text-xs font-semibold text-slate-500 mr-1">Confidence:</span>
+                          <button onclick="setConfidence('${ch.key}', 'high')" class="px-2.5 py-1 rounded-md text-xs font-bold border ${ch.st.confidence === 'high' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'}">High</button>
+                          <button onclick="setConfidence('${ch.key}', 'medium')" class="px-2.5 py-1 rounded-md text-xs font-bold border ${ch.st.confidence === 'medium' ? 'bg-amber-500 text-white border-amber-500' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'}">Med</button>
+                          <button onclick="setConfidence('${ch.key}', 'low')" class="px-2.5 py-1 rounded-md text-xs font-bold border ${ch.st.confidence === 'low' ? 'bg-rose-600 text-white border-rose-600' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'}">Low</button>
+                        </div>
+                        <input type="text" value="${escapeHtml(ch.st.note)}" placeholder="Short reminder..." oninput="updateChapterNote('${ch.key}', this.value)" class="w-full sm:flex-1 px-3 py-1.5 text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
+                      </div>` : ''}
+                  </div>`;
+              }).join('')}
+            </div>
+          </div>`;
+      });
+
+      if (!totalVisible) {
+        html = `<div class="bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-12 text-center"><h3 class="text-base font-bold">No chapters match your filters</h3></div>`;
+      }
+      container.innerHTML = html;
+      lucide.createIcons();
+    }
+
+    window.toggleChapterField = function(key, field, subjectId) {
+      const sState = getStreamState(currentStream);
+      if (!sState[key]) sState[key] = createDefaultChapterState();
+      const prev = calculateStreamStats(currentStream);
+      sState[key][field] = !sState[key][field];
+      saveStore();
+      const next = calculateStreamStats(currentStream);
+      renderApp();
+      if (field === 'done' && sState[key].done) {
+        if (next.percent === 100 && prev.percent < 100) triggerCelebration(`🎉 ${STREAMS[currentStream].label} 100% Complete!`);
+        else if (next.subjectStats[subjectId].percent === 100 && prev.subjectStats[subjectId].percent < 100) {
+          triggerCelebration(`🏆 ${SUBJECT_CATALOG[subjectId].name} 100% Completed!`);
+        }
+      }
+    };
+
+    window.toggleNoteDrawer = function(key) { openNoteKey = (openNoteKey === key) ? null : key; renderChecklists(); };
+
+    window.setConfidence = function(key, level) {
+      const sState = getStreamState(currentStream);
+      if (!sState[key]) sState[key] = createDefaultChapterState();
+      sState[key].confidence = (sState[key].confidence === level) ? '' : level;
+      saveStore();
+      renderChecklists();
+    };
+
+    window.updateChapterNote = function(key, value) {
+      const sState = getStreamState(currentStream);
+      if (!sState[key]) sState[key] = createDefaultChapterState();
+      sState[key].note = value;
+      saveStore();
+    };
+
+    const resetModal = document.getElementById('resetModal');
+    document.getElementById('openResetModalBtn').addEventListener('click', () => {
+      document.getElementById('resetModalDesc').textContent = `This will permanently clear all checked chapters, sub-milestones, confidence levels, and custom notes for ${STREAMS[currentStream].label}.`;
+      resetModal.classList.remove('hidden');
+      resetModal.classList.add('flex');
+    });
+    document.getElementById('cancelResetBtn').addEventListener('click', () => {
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+    });
+    document.getElementById('confirmResetBtn').addEventListener('click', () => {
+      store[currentStream] = {};
+      openNoteKey = null;
+      saveStore();
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+      renderApp();
+      showToast(`${STREAMS[currentStream].label} progress reset.`, 'rotate-ccw');
+    });
+
+
+    const PHYSICS_PYQ_BANK = {
+      0: {
+        file: "Chapter 1_ Electric Charges and Fields (2022–2026).pdf",
+        title: "Chapter 1: Electric Charges and Fields (2022–2026)",
+        count: 23,
+        questions: [
+          "1. The SI unit of electric charge is ... (2025 Model, 1 Score)",
+          "2. When a glass rod is rubbed with silk, the glass rod (a) Gains protons (b) Gains electrons (c) Loses electrons (d) Loses protons. (2026 Model, 1 Score)",
+          "3. SI unit of electric field. (2022 March, 1 Score)",
+          "4. SI unit of electric charge is ... (2022 Model, 1 Score)",
+          "5. Name the physical quantity whose S.I. unit is V/C. (2023 Model, 1 Score)",
+          "6. The number of electric field lines passing normally through unit area is called ... (2024 Model, 1 Score)",
+          "7. The electrostatic force per unit charge is known as ... (2025 March, 1 Score)",
+          "8. Explain earthing. (2022 March, 2 Scores)",
+          "9. (a) Equation for torque on a dipole in uniform E. (b) Condition for maximum torque. (2022 Model, 2 Scores)",
+          "10. Differentiate between linear charge density and surface charge density. (2024 Model, 2 Scores)",
+          "11. Obtain the expression for electric field at a point on the axial line of an electric dipole. (2025 Model, 3 Scores)",
+          "12. Dipole moment 4×10⁻⁹ C·m at 30° in E = 5×10⁴ N/C: torque & max angle. (2026 March, 3 Scores)",
+          "13. (a) Quantity with unit C·m. (b) Stable & unstable equilibrium orientations. (2026 Model, 3 Scores)",
+          "14. Define dipole moment and derive torque expression. (2023 Model, 3 Scores)",
+          "15. Define dipole moment, torque equation, and max torque condition. (2025 March, 3 Scores)",
+          "16. Gauss's law true/false statements + E due to infinite plane sheet. (2025 Model, 5 Scores)",
+          "17. State Gauss's law, derive E for infinite plane sheet, E between parallel plates. (2026 March, 5 Scores)",
+          "18. State Gauss's law, derive E for long charged wire, calculate λ. (2026 Model, 5 Scores)",
+          "19. Electric flux & E outside/inside spherical shell using Gauss's theorem. (2023 Model, 5 Scores)",
+          "20. E on equatorial plane of dipole + total charge/dipole moment numerical. (2024 Model, 5 Scores)",
+          "21. E outside/on spherical shell + flux numerical. (2025 March, 5 Scores)",
+          "22. Gauss's law, Gaussian surface, E outside thin spherical shell. (2022 March, 6 Scores)",
+          "23. Lines of force, Gauss's law, E at distance r from line charge. (2022 Model, 6 Scores)"
+        ]
+      },
+      1: {
+        file: "Chapter 2_ Electrostatic Potential and Capacitance (2022–2026).pdf",
+        title: "Chapter 2: Electrostatic Potential and Capacitance (2022–2026)",
+        count: 16,
+        questions: [
+          "1. Hollow metal sphere potential at centre. (2025 Model, 1 Score)",
+          "2. Capacitance change with dielectric. (2026 March, 1 Score)",
+          "3. Energy storage capacity of isolated capacitor with dielectric. (2026 Model, 1 Score)",
+          "4. Electrostatic field normal to charged conductor surface (T/F). (2022 March, 1 Score)",
+          "5. Capacity change when dielectric is placed. (2022 Model, 1 Score)",
+          "6. Ratio C₁/C₂ for series and parallel capacitors. (2023 Model, 1 Score)",
+          "7. Work done around circle centered at +q. (2025 March, 1 Score)",
+          "8. Effective capacitance of C₁, C₂, C₃ combination. (2025 Model, 3 Scores)",
+          "9. Equivalent capacitance for series & parallel combinations. (2026 March, 3 Scores)",
+          "10. Field inside conducting shell + equipotential surface properties. (2026 Model, 3 Scores)",
+          "11. Three properties of equipotential surface. (2022 March, 3 Scores)",
+          "12. Characteristics & shape of equipotential surface around point charge. (2022 Model, 3 Scores)",
+          "13. Draw equipotential surface + E=0 vs V=0 reasoning. (2023 Model, 3 Scores)",
+          "14. Potential due to point charge + V vs r graph. (2024 Model, 3 Scores)",
+          "15. Equipotential surface definition & two properties. (2025 March, 3 Scores)",
+          "16. Equipotential surface diagram + potential due to electric dipole. (2025 Model, 4 Scores)"
+        ]
+      },
+      2: {
+        file: "Chapter 3_ Current Electricity (2022–2026).pdf",
+        title: "Chapter 3: Current Electricity (2022–2026)",
+        count: 14,
+        questions: [
+          "1. Drift velocity per unit electric field. (2022 March, 1 Score)",
+          "2. Material for standard resistance. (2022 Model, 1 Score)",
+          "3. Wire-bound standard resistor material & reason. (2025 Model, 2 Scores)",
+          "4. V-I graph of cell: emf and internal resistance. (2026 Model, 2 Scores)",
+          "5. Resistance of 100 W, 220 V bulb. (2022 March, 2 Scores)",
+          "6. Effect on drift velocity when V doubled or length increased. (2023 Model, 2 Scores)",
+          "7. Temperature dependence of resistivity for semiconductor. (2024 Model, 2 Scores)",
+          "8. Derive R = ml / (n e² τ A). (2025 March, 2 Scores)",
+          "9. Balancing condition in Wheatstone's bridge. (2026 March, 3 Scores)",
+          "10. SI unit of resistance & series equivalent resistance. (2022 March, 3 Scores)",
+          "11. Kirchhoff's junction rule & Wheatstone's bridge balancing condition. (2025 Model, 4 Scores)",
+          "12. Current-drift velocity relation & copper wire drift velocity numerical. (2026 March, 4 Scores)",
+          "13. Meter bridge derivation, R calculation at 40 cm, interchanging cell/galvanometer. (2022 March, 6 Scores)",
+          "14. Potentiometer principle, comparing emfs, second cell emf numerical. (2022 Model, 6 Scores)"
+        ]
+      },
+      3: {
+        file: "Chapter 4_ Moving Charges and Magnetism (2022–2026).pdf",
+        title: "Chapter 4: Moving Charges and Magnetism (2022–2026)",
+        count: 13,
+        questions: [
+          "1. Force on moving charge in uniform magnetic field. (2022 March, 1 Score)",
+          "2. Magnetic field at centre of n-turn circular coil. (2022 Model, 1 Score)",
+          "3. Torque on rectangular current loop in uniform B. (2026 March, 2 Scores)",
+          "4. Solenoid definition & equation for magnetic field inside. (2022 March, 2 Scores)",
+          "5. Path perpendicular to uniform B & non-uniform B trajectory. (2022 Model, 2 Scores)",
+          "6. Ampere's circuital theorem for infinite straight conductor. (2025 Model, 3 Scores)",
+          "7. Magnetic Lorentz force, stationary charge, 45° trajectory. (2026 Model, 3 Scores)",
+          "8. Galvanometer to voltmeter conversion + 0–18 V numerical. (2023 Model, 3 Scores)",
+          "9. State Ampere's circuital law & B at distance r. (2024 Model, 3 Scores)",
+          "10. Moving coil galvanometer principle, ammeter conversion, series connection. (2025 March, 3 Scores)",
+          "11. Law for coil axis + 100-turn coil B at centre. (2022 March, 4 Scores)",
+          "12. Theory/working of galvanometer, voltmeter conversion, current sensitivity. (2025 Model, 5 Scores)",
+          "13. Deflection proportionality, current/voltage sensitivity, effect of turns. (2026 March, 5 Scores)"
+        ]
+      },
+      4: {
+        file: "Chapter 5_ Magnetism and Matter (2022–2026).pdf",
+        title: "Chapter 5: Magnetism and Matter (2022–2026)",
+        count: 14,
+        questions: [
+          "1. Non-ferromagnetic material choice. (2026 March, 1 Score)",
+          "2. Curie temperature definition. (2022 March, 1 Score)",
+          "3. Susceptibility of diamagnetic material. (2022 Model, 1 Score)",
+          "4. Dipole moment per unit volume. (2024 Model, 1 Score)",
+          "5. Gauss's law in magnetism. (2025 Model, 2 Scores)",
+          "6. Unit Wb/m² & paramagnetic material pair. (2026 Model, 2 Scores)",
+          "7. Angle of dip. (2022 March, 2 Scores)",
+          "8. Identify μr < 1 & relation with susceptibility. (2025 March, 2 Scores)",
+          "9. Compare diamagnetic, paramagnetic, ferromagnetic substances. (2025 Model, 3 Scores)",
+          "10. Magnetisation definition & steel bar magnet numerical. (2026 March, 3 Scores)",
+          "11. Net magnetic flux & potential energy/work to flip bar magnet. (2026 Model, 3 Scores)",
+          "12. Angle between magnetic and geographic meridian & declination. (2022 March, 3 Scores)",
+          "13. Gauss's law in magnetism & torque numerical. (2025 March, 3 Scores)",
+          "14. Gauss's law in magnetism & modification if monopoles exist. (2024 Model, 4 Scores)"
+        ]
+      },
+      5: {
+        file: "Chapter 6_ Electromagnetic Induction (2022–2026).pdf",
+        title: "Chapter 6: Electromagnetic Induction (2022–2026)",
+        count: 12,
+        questions: [
+          "1. Motional emf equation. (2025 Model, 1 Score)",
+          "2. Role of self inductance. (2026 Model, 1 Score)",
+          "3. Eddy currents definition. (2022 March / 2023 Model, 1 Score)",
+          "4. Lenz's law & conservation law. (1 Score)",
+          "5. Law giving polarity of induced emf. (2025 March, 1 Score)",
+          "6. Lenz's law & capacitor polarity. (2026 March, 2 Scores)",
+          "7. Faraday's law of electromagnetic induction. (2024 Model, 2 Scores)",
+          "8. Magnetic energy stored in a solenoid. (2024 Model, 3 Scores)",
+          "9. Self induction & mutual inductance of coaxial coils. (2025 Model, 4 Scores)",
+          "10. Self-inductance of solenoid & relative permeability numerical. (2026 March, 4 Scores)",
+          "11. Self-inductance derivation & emf vs dI/dt graph (air vs iron core). (2026 Model, 4 Scores)",
+          "12. Working principle & diagram of A.C. generator. (2022 March, 4 Scores)"
+        ]
+      },
+      6: {
+        file: "Chapter 7_ Alternating Current (2022–2026).pdf",
+        title: "Chapter 7: Alternating Current (2022–2026)",
+        count: 12,
+        questions: [
+          "1. Power factor in purely inductive/capacitive circuit. (2022 March, 1 Score)",
+          "2. Phase difference in inductor. (2022 Model, 1 Score)",
+          "3. Step-down transformer turns & secondary current. (2025 Model, 2 Scores)",
+          "4. Four energy losses in transformers. (2026 March, 2 Scores)",
+          "5. 100 Ω resistor on 220 V, 50 Hz AC: I_rms & power. (2026 Model, 2 Scores)",
+          "6. Phasor diagram for series LCR circuit. (2022 Model, 2 Scores)",
+          "7. Transformer with DC & soft iron core reason. (2023 Model, 2 Scores)",
+          "8. Phase difference & power dissipation from i, v equations. (2025 March, 2 Scores)",
+          "9. Transformer principle & three energy losses. (2022 March, 4 Scores)",
+          "10. 15 μF capacitor AC calculations & π/2 phase proof. (2025 Model, 5 Scores)",
+          "11. Impedance & resonant frequency derivation + LCR numerical. (2026 March, 5 Scores)",
+          "12. Bulb brightness changes, resonance condition & impedance at resonance. (2026 Model, 5 Scores)"
+        ]
+      },
+      7: {
+        file: "Chapter 8_ Electromagnetic Waves (2022–2026).pdf",
+        title: "Chapter 8: Electromagnetic Waves (2022–2026)",
+        count: 13,
+        questions: [
+          "1. Displacement current. (2025 Model, 1 Score)",
+          "2. EM radiation used to destroy cancer cells. (2026 March, 1 Score)",
+          "3. Condition for displacement current. (2026 Model, 1 Score)",
+          "4. Relation between c, μ₀, ε₀. (2022 March, 1 Score)",
+          "5. Stationary charge producing EM waves (T/F). (2022 Model, 1 Score)",
+          "6. Ratio E₀/B₀ physical quantity. (2023 Model, 1 Score)",
+          "7. Wavelength 400–700 nm region. (2024 Model, 1 Score)",
+          "8. Frequency order of gamma, UV, X-rays. (2025 March, 1 Score)",
+          "9. EM waves for cellular phones & remote switches. (2025 Model, 2 Scores)",
+          "10. Displacement current & Maxwell's modified Ampere's law. (2026 March, 2 Scores)",
+          "11. LASIK wave & B₀ for E₀ = 30 V/m. (2026 Model, 2 Scores)",
+          "12. Why IR waves are called heat waves. (2022 March, 2 Scores)",
+          "13. Production of EM waves & heat waves reason. (2024 Model, 3 Scores)"
+        ]
+      },
+      8: {
+        file: "Chapter 9_ Ray Optics and Optical Instruments (2022–2026).pdf",
+        title: "Chapter 9: Ray Optics and Optical Instruments (2022–2026)",
+        count: 17,
+        questions: [
+          "1. Combined focal length of +7D and -3D lenses. (2025 Model, 1 Score)",
+          "2. Turpentine over water ray path. (2026 March, 1 Score)",
+          "3. Minimum critical angle colour (glass to water). (2026 Model, 1 Score)",
+          "4. Optical fibres phenomenon. (1 Score)",
+          "5. Blue colour of the sky. (2022 March / 2022 Model, 1 Score)",
+          "6. Critical angle depends on colour (T/F). (2023 Model, 1 Score)",
+          "7. Combined focal length of +4D and -2D lenses. (2025 March, 1 Score)",
+          "8. Lens power & refractive index numerical. (2022 March, 3 Scores)",
+          "9. Focal length/radius relation & mirror formula proof. (2022 Model, 3 Scores)",
+          "10. Compound microscope diagram & telescope magnifying power. (2025 Model, 4 Scores)",
+          "11. Simple microscope magnification (near point & infinity). (2026 March, 4 Scores)",
+          "12. Simple microscope diagram & combined lens power. (2026 Model, 4 Scores)",
+          "13. Prism refractive index derivation & deviation vs incidence graph. (2025 Model, 5 Scores)",
+          "14. Lens maker's formula derivation & radius numerical. (2026 March, 5 Scores)",
+          "15. Spherical surface refraction derivation & focal length numerical. (2026 Model, 5 Scores)",
+          "16. Laws of refraction & total deviation in prism. (2022 March, 6 Scores)",
+          "17. Snell's law, Lens maker's formula derivation, concave lens image. (2022 Model, 6 Scores)"
+        ]
+      },
+      9: {
+        file: "Chapter 10_ Wave Optics (2022–2026).pdf",
+        title: "Chapter 10: Wave Optics (2022–2026)",
+        count: 11,
+        questions: [
+          "1. Nature of light waves. (2022 March, 1 Score)",
+          "2. Redistribution of energy due to superposition. (2022 Model, 1 Score)",
+          "3. Constructive & destructive interference conditions. (2025 Model, 2 Scores)",
+          "4. Coherent sources & path differences. (2026 March, 2 Scores)",
+          "5. Reflected wavefront shape & radius on concave mirror. (2026 Model, 2 Scores)",
+          "6. Malus' law. (2022 March, 2 Scores)",
+          "7. Wavefronts for point & distant sources. (2023 Model, 2 Scores)",
+          "8. Wavefront definition & convex lens refracted wavefront. (2025 March, 2 Scores)",
+          "9. Reflection of plane wave using Huygens' principle. (2025 Model, 3 Scores)",
+          "10. Snell's law using Huygens' principle. (2026 March, 3 Scores)",
+          "11. Refraction of plane wave using Huygens' principle. (2022 March, 4 Scores)"
+        ]
+      }
+    };
+
+
+    window.openPhysicsPyq = function(chapterIdx, chapterTitle) {
+      const entry = PHYSICS_PYQ_BANK[chapterIdx];
+      const fileName = entry ? entry.file : `Chapter_${chapterIdx + 1}_PYQ.pdf`;
+      const pdfUrl = `./physics_pyq_pdfs/${encodeURIComponent(fileName)}`;
+
+      window.location.assign(pdfUrl);
+    };
+
+    window.closePyqModal = function() {
+      const modal = document.getElementById('pyqModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    function renderApp() {
+      if (!currentStream) return;
+      const stats = calculateStreamStats(currentStream);
+      renderDashboard(stats);
+      renderChecklists();
+    }
+
+    initTheme();
+    renderLandingPreviews();
+    lucide.createIcons();
+  </script>
+</body>
+</html>
