@@ -536,6 +536,50 @@
       }
     };
 
+
+    // Board Exam Dates (DD/MM/YYYY -> YYYY-MM-DD for reliable parsing)
+    const EXAM_DATES = {
+      chemistry: "2027-03-08",
+      physics: "2027-03-12",
+      maths: "2027-03-17",
+      cs: "2027-03-30",
+      botany: "2027-03-29",
+      zoology: "2027-03-29"
+    };
+
+    function getCountdownInfo(subjectId) {
+      const iso = EXAM_DATES[subjectId];
+      if (!iso) return { text: "", badgeClass: "" };
+      const [y, m, d] = iso.split("-").map(Number);
+      const examDate = new Date(y, m - 1, d);
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diffDays = Math.round((examDate - today) / (1000 * 60 * 60 * 24));
+      const formatted = `${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")}/${y}`;
+
+      if (diffDays > 1) {
+        return {
+          text: `${diffDays}d left (${formatted})`,
+          badgeClass: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+        };
+      } else if (diffDays === 1) {
+        return {
+          text: `Tomorrow (${formatted})`,
+          badgeClass: "bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300"
+        };
+      } else if (diffDays === 0) {
+        return {
+          text: `Today! (${formatted})`,
+          badgeClass: "bg-rose-100 text-rose-700 dark:bg-rose-900/60 dark:text-rose-300"
+        };
+      } else {
+        return {
+          text: `Done (${formatted})`,
+          badgeClass: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300"
+        };
+      }
+    }
+
     const STORAGE_KEY = "scert_plustwo_tracker_v2";
     const LAST_STREAM_KEY = "scert_plustwo_last_stream_v2";
     const THEME_KEY = "scert_plustwo_theme_v2";
@@ -767,6 +811,7 @@
       wrap.innerHTML = subjects.map(sub => {
         const s = stats.bySubject[sub.id];
         const isActive = activeSubjectFilter === sub.id;
+        const cd = getCountdownInfo(sub.id);
         return `
           <button type="button" onclick="toggleSubject('${sub.id}')" class="text-left w-full bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 transition-all duration-200 ${isActive ? `ring-2 ${sub.accent.ring} shadow-md` : 'hover:shadow-md hover:-translate-y-0.5'} flex flex-col justify-between gap-4">
             <div class="flex items-start justify-between w-full">
@@ -782,6 +827,12 @@
               </div>
               <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                 <div class="h-full ${sub.accent.bar} rounded-full transition-all duration-500" style="width:${s.percent}%"></div>
+              </div>
+              <div class="pt-0.5">
+                <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md ${cd.badgeClass}">
+                  <i data-lucide="calendar" class="w-3 h-3"></i>
+                  <span>${cd.text}</span>
+                </span>
               </div>
             </div>
           </button>`;
@@ -826,7 +877,13 @@
                   <i data-lucide="${sub.icon}" class="w-5 h-5"></i>
                 </div>
                 <div>
-                  <h3 class="font-bold text-slate-900 dark:text-white">${sub.name}</h3>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h3 class="font-bold text-slate-900 dark:text-white">${sub.name}</h3>
+                    <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full ${getCountdownInfo(sub.id).badgeClass}">
+                      <i data-lucide="calendar" class="w-3 h-3"></i>
+                      <span>${getCountdownInfo(sub.id).text}</span>
+                    </span>
+                  </div>
                   <p class="text-xs font-medium text-slate-500 dark:text-slate-400">${doneCount} of ${sub.chapters.length} chapters completed</p>
                 </div>
               </div>
