@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plus Two SCERT Board Exam Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .progress-ring-circle {
+      transition: stroke-dashoffset 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+    .fade-in {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .dark ::-webkit-scrollbar-thumb { background: #334155; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased selection:bg-indigo-500 selection:text-white">
+
+  <!-- ==================== STREAM SELECTION SCREEN ==================== -->
+  <div id="streamSelectorScreen" class="min-h-screen flex flex-col justify-between px-4 sm:px-6 lg:px-8 py-6">
+    <header class="max-w-5xl w-full mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-emerald-500 flex items-center justify-center text-white shadow-md shadow-indigo-500/20">
+          <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <p class="text-base font-bold tracking-tight leading-tight">Plus Two SCERT Tracker</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Kerala Board Exam Preparation</p>
+        </div>
+      </div>
+      <button id="landingThemeToggle" type="button" class="p-2.5 rounded-xl text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 shadow-sm transition-colors" aria-label="Toggle theme">
+        <i data-lucide="moon" class="w-5 h-5 dark:hidden"></i>
+        <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+      </button>
+    </header>
+
+    <main class="max-w-4xl w-full mx-auto my-auto py-10 space-y-8 fade-in">
+      <div class="text-center space-y-3">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/50">
+          Select Your Stream
+        </span>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+          Computer Science or Biology?
+        </h1>
+        <p class="text-sm sm:text-base text-slate-500 dark:text-slate-400 max-w-xl mx-auto">
+          Pick your Plus Two SCERT stream to open your chapter checklist, Physics PYQ PDFs (2022–2026), confidence tags, and study notes. Progress is saved separately for each stream.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Computer Science Card -->
+        <button type="button" onclick="openStream('computer')" class="group text-left bg-white dark:bg-slate-900 rounded-3xl p-7 border-2 border-slate-200 dark:border-slate-800 hover:border-rose-500 dark:hover:border-rose-500 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between gap-6">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <div class="w-14 h-14 rounded-2xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center group-hover:scale-105 transition-transform">
+                <i data-lucide="cpu" class="w-7 h-7"></i>
+              </div>
+              <span id="computerPreviewBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">0% Done</span>
+            </div>
+            <div>
+              <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">Computer Science</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Physics, Chemistry, Mathematics &amp; Computer Science</p>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">Physics (14)</span>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">Chemistry (10)</span>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">Maths (13)</span>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">CS (12)</span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-800 text-sm font-bold text-rose-600 dark:text-rose-400">
+            <span>Open Computer Tracker</span>
+            <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+          </div>
+        </button>
+
+        <!-- Biology Card -->
+        <button type="button" onclick="openStream('biology')" class="group text-left bg-white dark:bg-slate-900 rounded-3xl p-7 border-2 border-slate-200 dark:border-slate-800 hover:border-teal-500 dark:hover:border-teal-500 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between gap-6">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <div class="w-14 h-14 rounded-2xl bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 flex items-center justify-center group-hover:scale-105 transition-transform">
+                <i data-lucide="dna" class="w-7 h-7"></i>
+              </div>
+              <span id="biologyPreviewBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">0% Done</span>
+            </div>
+            <div>
+              <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">Biology</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Physics, Chemistry, Mathematics, Botany &amp; Zoology</p>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">Physics (14)</span>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">Chemistry (10)</span>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">Maths (13)</span>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-lime-50 text-lime-800 dark:bg-lime-950/60 dark:text-lime-300">Botany (5)</span>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 dark:bg-teal-950/60 dark:text-teal-300">Zoology (8)</span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-800 text-sm font-bold text-teal-600 dark:text-teal-400">
+            <span>Open Biology Tracker</span>
+            <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+          </div>
+        </button>
+      </div>
+    </main>
+
+    <footer class="max-w-5xl w-full mx-auto text-center text-xs text-slate-400 dark:text-slate-500">
+      Auto-saved in browser LocalStorage • 14 Physics PYQ PDFs bundled (2022–2026)
+    </footer>
+  </div>
+
+  <!-- ==================== TRACKER SCREEN ==================== -->
+  <div id="trackerScreen" class="hidden min-h-screen">
+    <header class="sticky top-0 z-40 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="switchStreamBtn" type="button" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors border border-slate-200 dark:border-slate-700 flex-shrink-0">
+            <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Stream</span>
+          </button>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight truncate">Plus Two SCERT Tracker</h1>
+              <span id="streamPill" class="text-[11px] font-bold px-2 py-0.5 rounded-full flex-shrink-0">Stream</span>
+            </div>
+            <p id="headerSubtitle" class="text-xs text-slate-500 dark:text-slate-400 font-medium truncate">Kerala Board Exam Prep</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+          <button id="openResetModalBtn" type="button" class="flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 dark:hover:bg-rose-900/50 rounded-lg transition-colors border border-rose-200/60 dark:border-rose-800/40">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Reset</span>
+          </button>
+          <button id="trackerThemeToggle" type="button" class="p-2 rounded-lg text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors border border-slate-200 dark:border-slate-700" aria-label="Toggle theme">
+            <i data-lucide="moon" class="w-5 h-5 dark:hidden"></i>
+            <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
+      <!-- Overview Ring & Stats -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row items-center gap-6">
+          <div class="relative w-36 h-36 flex-shrink-0 flex items-center justify-center">
+            <svg class="w-full h-full" viewBox="0 0 120 120">
+              <circle class="text-slate-100 dark:text-slate-800 stroke-current" stroke-width="10" fill="transparent" r="52" cx="60" cy="60"></circle>
+              <circle id="overallProgressRing" class="text-indigo-600 dark:text-indigo-500 stroke-current progress-ring-circle" stroke-width="10" stroke-linecap="round" fill="transparent" r="52" cx="60" cy="60" stroke-dasharray="326.73" stroke-dashoffset="326.73"></circle>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+              <span id="overallPercentText" class="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">0%</span>
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Overall</span>
+            </div>
+          </div>
+          <div class="flex-1 text-center sm:text-left space-y-3 w-full">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900 dark:text-white">Exam Readiness</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Tick chapters as you finish Notes, PYQs &amp; Revision.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-3 pt-1">
+              <div class="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-3 border border-slate-100 dark:border-slate-700/50">
+                <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Completed</p>
+                <p id="overallCompletedCount" class="text-xl font-bold text-indigo-600 dark:text-indigo-400">0</p>
+              </div>
+              <div class="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-3 border border-slate-100 dark:border-slate-700/50">
+                <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Remaining</p>
+                <p id="overallRemainingCount" class="text-xl font-bold text-slate-700 dark:text-slate-300">0</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+            <div class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center mb-3">
+              <i data-lucide="book-open" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <p id="metricTotal" class="text-2xl font-extrabold">0</p>
+              <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-0.5">Total Chapters</p>
+            </div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-3">
+              <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <p id="metricCompleted" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">0</p>
+              <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-0.5">Completed</p>
+            </div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+            <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-3">
+              <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <p id="metricInProgress" class="text-2xl font-extrabold text-amber-600 dark:text-amber-400">0</p>
+              <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-0.5">In Progress</p>
+            </div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+            <div class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center mb-3">
+              <i data-lucide="clock" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <p id="metricNotStarted" class="text-2xl font-extrabold text-slate-700 dark:text-slate-300">0</p>
+              <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-0.5">Not Started</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Subject Cards -->
+      <section>
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Subjects Progress</h2>
+          <button id="showAllSubjectsBtn" type="button" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline hidden">Show All Subjects</button>
+        </div>
+        <div id="subjectCardsContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </section>
+
+      <!-- Search & Filter Bar -->
+      <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
+        <div class="relative flex-1 max-w-md">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input id="searchInput" type="text" placeholder="Search chapters or subjects..." class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-all placeholder:text-slate-400" />
+        </div>
+        <div class="flex flex-wrap items-center gap-2" id="statusFilters">
+          <button type="button" data-status="all" class="status-pill px-3.5 py-2 rounded-xl text-xs font-semibold transition-all bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-sm">All Chapters</button>
+          <button type="button" data-status="completed" class="status-pill px-3.5 py-2 rounded-xl text-xs font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">Completed</button>
+          <button type="button" data-status="pending" class="status-pill px-3.5 py-2 rounded-xl text-xs font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">Pending</button>
+          <button type="button" data-status="revision" class="status-pill px-3.5 py-2 rounded-xl text-xs font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">Needs Revision</button>
+        </div>
+      </section>
+
+      <!-- Checklists -->
+      <section id="checklistsContainer" class="space-y-6 pb-12"></section>
+    </main>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-5 fade-in">
+      <div class="flex items-start gap-4">
+        <div class="w-12 h-12 rounded-xl bg-rose-100 dark:bg-rose-950/80 text-rose-600 dark:text-rose-400 flex items-center justify-center flex-shrink-0">
+          <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white">Reset Stream Progress?</h3>
+          <p id="resetModalDesc" class="text-sm text-slate-500 dark:text-slate-400 mt-1">This will clear all checked chapters, sub-milestones, confidence levels, and notes for this stream.</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-3 pt-2">
+        <button id="cancelResetBtn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">Cancel</button>
+        <button id="confirmResetBtn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition-colors shadow-sm shadow-rose-500/20">Yes, Reset Stream</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-semibold">
+      <i id="toastIcon" data-lucide="sparkles" class="w-4 h-4 text-amber-400 dark:text-amber-600"></i>
+      <span id="toastMessage">Saved!</span>
+    </div>
+  </div>
+
+  <script>
+    // URL-safe ASCII relative PDF paths inside ./physics_pyq_pdfs/
+    const PHYSICS_PDF_FILES = {
+      0: "./physics_pyq_pdfs/chapter-01-electric-charges-and-fields.pdf",
+      1: "./physics_pyq_pdfs/chapter-02-electrostatic-potential-and-capacitance.pdf",
+      2: "./physics_pyq_pdfs/chapter-03-current-electricity.pdf",
+      3: "./physics_pyq_pdfs/chapter-04-moving-charges-and-magnetism.pdf",
+      4: "./physics_pyq_pdfs/chapter-05-magnetism-and-matter.pdf",
+      5: "./physics_pyq_pdfs/chapter-06-electromagnetic-induction.pdf",
+      6: "./physics_pyq_pdfs/chapter-07-alternating-current.pdf",
+      7: "./physics_pyq_pdfs/chapter-08-electromagnetic-waves.pdf",
+      8: "./physics_pyq_pdfs/chapter-09-ray-optics-and-optical-instruments.pdf",
+      9: "./physics_pyq_pdfs/chapter-10-wave-optics.pdf",
+      10: "./physics_pyq_pdfs/chapter-11-dual-nature-of-radiation-and-matter.pdf",
+      11: "./physics_pyq_pdfs/chapter-12-atoms.pdf",
+      12: "./physics_pyq_pdfs/chapter-13-nuclei.pdf",
+      13: "./physics_pyq_pdfs/chapter-14-semiconductor-electronics.pdf"
+    };
+
+    const SUBJECTS = {
+      physics: {
+        id: "physics",
+        name: "Physics",
+        icon: "atom",
+        accent: {
+          text: "text-indigo-600 dark:text-indigo-400",
+          bg: "bg-indigo-50 dark:bg-indigo-950/50",
+          border: "border-indigo-200 dark:border-indigo-800/60",
+          bar: "bg-indigo-600 dark:bg-indigo-500",
+          ring: "ring-indigo-500",
+          badge: "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-300"
+        },
+        chapters: [
+          "Electric Charges and Fields",
+          "Electrostatic Potential and Capacitance",
+          "Current Electricity",
+          "Moving Charges and Magnetism",
+          "Magnetism and Matter",
+          "Electromagnetic Induction",
+          "Alternating Current",
+          "Electromagnetic Waves",
+          "Ray Optics and Optical Instruments",
+          "Wave Optics",
+          "Dual Nature of Radiation and Matter",
+          "Atoms",
+          "Nuclei",
+          "Semiconductor Electronics"
+        ]
+      },
+      chemistry: {
+        id: "chemistry",
+        name: "Chemistry",
+        icon: "flask-conical",
+        accent: {
+          text: "text-emerald-600 dark:text-emerald-400",
+          bg: "bg-emerald-50 dark:bg-emerald-950/50",
+          border: "border-emerald-200 dark:border-emerald-800/60",
+          bar: "bg-emerald-600 dark:bg-emerald-500",
+          ring: "ring-emerald-500",
+          badge: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300"
+        },
+        chapters: [
+          "Solutions",
+          "Electrochemistry",
+          "Chemical Kinetics",
+          "The d- and f-Block Elements",
+          "Coordination Compounds",
+          "Haloalkanes and Haloarenes",
+          "Alcohols, Phenols and Ethers",
+          "Aldehydes, Ketones and Carboxylic Acids",
+          "Amines",
+          "Biomolecules"
+        ]
+      },
+      maths: {
+        id: "maths",
+        name: "Mathematics",
+        icon: "sigma",
+        accent: {
+          text: "text-amber-600 dark:text-amber-400",
+          bg: "bg-amber-50 dark:bg-amber-950/50",
+          border: "border-amber-200 dark:border-amber-800/60",
+          bar: "bg-amber-500 dark:bg-amber-500",
+          ring: "ring-amber-500",
+          badge: "bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300"
+        },
+        chapters: [
+          "Relations and Functions",
+          "Inverse Trigonometric Functions",
+          "Matrices",
+          "Determinants",
+          "Continuity and Differentiability",
+          "Application of Derivatives",
+          "Integrals",
+          "Application of Integrals",
+          "Differential Equations",
+          "Vector Algebra",
+          "Three Dimensional Geometry",
+          "Linear Programming",
+          "Probability"
+        ]
+      },
+      cs: {
+        id: "cs",
+        name: "Computer Science",
+        icon: "cpu",
+        accent: {
+          text: "text-rose-600 dark:text-rose-400",
+          bg: "bg-rose-50 dark:bg-rose-950/50",
+          border: "border-rose-200 dark:border-rose-800/60",
+          bar: "bg-rose-600 dark:bg-rose-500",
+          ring: "ring-rose-500",
+          badge: "bg-rose-100 text-rose-700 dark:bg-rose-900/60 dark:text-rose-300"
+        },
+        chapters: [
+          "Structures and Pointers",
+          "Concepts of Object-Oriented Programming",
+          "Data Structures and Operations",
+          "Web Technology",
+          "Web Designing using HTML",
+          "Client Side Scripting using JavaScript",
+          "Web Hosting",
+          "Database Management System",
+          "Structured Query Language",
+          "Server Side Scripting using PHP",
+          "Advances in Computing",
+          "ICT and Society"
+        ]
+      },
+      botany: {
+        id: "botany",
+        name: "Botany",
+        icon: "sprout",
+        accent: {
+          text: "text-lime-600 dark:text-lime-400",
+          bg: "bg-lime-50 dark:bg-lime-950/50",
+          border: "border-lime-200 dark:border-lime-800/60",
+          bar: "bg-lime-600 dark:bg-lime-500",
+          ring: "ring-lime-500",
+          badge: "bg-lime-100 text-lime-800 dark:bg-lime-900/60 dark:text-lime-300"
+        },
+        chapters: [
+          "Sexual Reproduction in Flowering Plants",
+          "Biotechnology: Principles and Processes",
+          "Biotechnology and Its Applications",
+          "Organisms and Populations",
+          "Ecosystem"
+        ]
+      },
+      zoology: {
+        id: "zoology",
+        name: "Zoology",
+        icon: "dna",
+        accent: {
+          text: "text-teal-600 dark:text-teal-400",
+          bg: "bg-teal-50 dark:bg-teal-950/50",
+          border: "border-teal-200 dark:border-teal-800/60",
+          bar: "bg-teal-600 dark:bg-teal-500",
+          ring: "ring-teal-500",
+          badge: "bg-teal-100 text-teal-800 dark:bg-teal-900/60 dark:text-teal-300"
+        },
+        chapters: [
+          "Human Reproduction",
+          "Reproductive Health",
+          "Principles of Inheritance and Variation",
+          "Molecular Basis of Inheritance",
+          "Evolution",
+          "Human Health and Disease",
+          "Microbes in Human Welfare",
+          "Biodiversity and Conservation"
+        ]
+      }
+    };
+
+    const STREAMS = {
+      computer: {
+        label: "Computer Science",
+        badgeClass: "bg-rose-100 text-rose-700 dark:bg-rose-900/60 dark:text-rose-300",
+        subjects: ["physics", "chemistry", "maths", "cs"]
+      },
+      biology: {
+        label: "Biology",
+        badgeClass: "bg-teal-100 text-teal-800 dark:bg-teal-900/60 dark:text-teal-300",
+        subjects: ["physics", "chemistry", "maths", "botany", "zoology"]
+      }
+    };
+
+    const STORAGE_KEY = "scert_plustwo_tracker_v2";
+    const LAST_STREAM_KEY = "scert_plustwo_last_stream_v2";
+    const THEME_KEY = "scert_plustwo_theme_v2";
+
+    let store = loadStore();
+    let currentStream = null;
+    let activeSubjectFilter = "all";
+    let activeStatusFilter = "all";
+    let searchQuery = "";
+    let openNoteKey = null;
+    let toastTimer = null;
+
+    function loadStore() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { computer: {}, biology: {} };
+    }
+
+    function saveStore() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+      } catch (e) {}
+    }
+
+    function getStreamState(streamKey) {
+      if (!store[streamKey]) store[streamKey] = {};
+      return store[streamKey];
+    }
+
+    function getChapterKey(subjectId, idx) {
+      return `${subjectId}-${idx}`;
+    }
+
+    function defaultChapterState() {
+      return { done: false, notesRead: false, pyqsDone: false, revised: false, confidence: "", note: "" };
+    }
+
+    function escapeHtml(value) {
+      return String(value || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === "dark" || (!saved && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+        document.documentElement.classList.add("dark");
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle("dark");
+      localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
+    }
+
+    function showToast(msg, icon = "check-circle-2") {
+      document.getElementById("toastMessage").textContent = msg;
+      document.getElementById("toastIcon").setAttribute("data-lucide", icon);
+      if (window.lucide) lucide.createIcons();
+      const toast = document.getElementById("toast");
+      toast.classList.remove("translate-y-20", "opacity-0");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add("translate-y-20", "opacity-0"), 2500);
+    }
+
+    function celebrate(msg) {
+      showToast(msg, "party-popper");
+      if (typeof confetti === "function") {
+        confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+      }
+    }
+
+    function computeStats(streamKey) {
+      const sState = getStreamState(streamKey);
+      const list = STREAMS[streamKey].subjects.map(id => SUBJECTS[id]);
+      let total = 0, completed = 0, inProgress = 0, notStarted = 0;
+      const bySubject = {};
+
+      list.forEach(sub => {
+        let sTotal = sub.chapters.length, sDone = 0;
+        sub.chapters.forEach((_, idx) => {
+          const st = sState[getChapterKey(sub.id, idx)] || defaultChapterState();
+          total++;
+          if (st.done) {
+            completed++;
+            sDone++;
+          } else if (st.notesRead || st.pyqsDone || st.revised) {
+            inProgress++;
+          } else {
+            notStarted++;
+          }
+        });
+        bySubject[sub.id] = {
+          total: sTotal,
+          completed: sDone,
+          percent: sTotal ? Math.round((sDone / sTotal) * 100) : 0
+        };
+      });
+
+      return {
+        total,
+        completed,
+        inProgress,
+        notStarted,
+        remaining: total - completed,
+        percent: total ? Math.round((completed / total) * 100) : 0,
+        bySubject
+      };
+    }
+
+    function renderLandingBadges() {
+      const comp = computeStats("computer");
+      const bio = computeStats("biology");
+      document.getElementById("computerPreviewBadge").textContent = `${comp.percent}% Done (${comp.completed}/${comp.total})`;
+      document.getElementById("biologyPreviewBadge").textContent = `${bio.percent}% Done (${bio.completed}/${bio.total})`;
+    }
+
+    function resetStatusButtons() {
+      document.querySelectorAll(".status-pill").forEach(btn => {
+        const active = btn.dataset.status === activeStatusFilter;
+        btn.classList.toggle("bg-slate-900", active);
+        btn.classList.toggle("text-white", active);
+        btn.classList.toggle("dark:bg-white", active);
+        btn.classList.toggle("dark:text-slate-900", active);
+        btn.classList.toggle("shadow-sm", active);
+        btn.classList.toggle("bg-slate-100", !active);
+        btn.classList.toggle("text-slate-600", !active);
+        btn.classList.toggle("dark:bg-slate-800", !active);
+        btn.classList.toggle("dark:text-slate-300", !active);
+      });
+    }
+
+    window.openStream = function(streamKey) {
+      currentStream = streamKey;
+      localStorage.setItem(LAST_STREAM_KEY, streamKey);
+      activeSubjectFilter = "all";
+      activeStatusFilter = "all";
+      searchQuery = "";
+      openNoteKey = null;
+      document.getElementById("searchInput").value = "";
+      resetStatusButtons();
+      document.getElementById("streamSelectorScreen").classList.add("hidden");
+      document.getElementById("trackerScreen").classList.remove("hidden");
+      renderTracker();
+    };
+
+    window.toggleSubject = function(subjectId) {
+      activeSubjectFilter = activeSubjectFilter === subjectId ? "all" : subjectId;
+      renderTracker();
+    };
+
+    window.toggleField = function(key, field, subjectId) {
+      const sState = getStreamState(currentStream);
+      if (!sState[key]) sState[key] = defaultChapterState();
+      const prev = computeStats(currentStream);
+      sState[key][field] = !sState[key][field];
+      saveStore();
+      const next = computeStats(currentStream);
+      renderTracker();
+
+      if (field === "done" && sState[key].done) {
+        if (next.percent === 100 && prev.percent < 100) {
+          celebrate(`${STREAMS[currentStream].label} 100% Complete!`);
+        } else if (next.bySubject[subjectId].percent === 100 && prev.bySubject[subjectId].percent < 100) {
+          celebrate(`${SUBJECTS[subjectId].name} 100% Completed!`);
+        }
+      }
+    };
+
+    window.toggleNote = function(key) {
+      openNoteKey = openNoteKey === key ? null : key;
+      renderChecklists();
+    };
+
+    window.setConfidence = function(key, level) {
+      const sState = getStreamState(currentStream);
+      if (!sState[key]) sState[key] = defaultChapterState();
+      sState[key].confidence = sState[key].confidence === level ? "" : level;
+      saveStore();
+      renderChecklists();
+    };
+
+    window.saveNote = function(key, val) {
+      const sState = getStreamState(currentStream);
+      if (!sState[key]) sState[key] = defaultChapterState();
+      sState[key].note = val;
+      saveStore();
+    };
+
+    window.openPhysicsPdf = function(chapterIdx) {
+      const url = PHYSICS_PDF_FILES[chapterIdx];
+      if (!url) {
+        showToast("PDF not found for this chapter.", "alert-triangle");
+        return;
+      }
+      window.location.assign(url);
+    };
+
+    function renderDashboard(stats) {
+      const info = STREAMS[currentStream];
+      const subjects = info.subjects.map(id => SUBJECTS[id]);
+
+      const pill = document.getElementById("streamPill");
+      pill.textContent = info.label;
+      pill.className = `text-[11px] font-bold px-2 py-0.5 rounded-full flex-shrink-0 ${info.badgeClass}`;
+      document.getElementById("headerSubtitle").textContent = `Kerala Board Exam Prep • ${subjects.length} Subjects • ${stats.total} Chapters`;
+
+      const circ = 2 * Math.PI * 52;
+      document.getElementById("overallProgressRing").style.strokeDashoffset = circ - (stats.percent / 100) * circ;
+      document.getElementById("overallPercentText").textContent = `${stats.percent}%`;
+      document.getElementById("overallCompletedCount").textContent = stats.completed;
+      document.getElementById("overallRemainingCount").textContent = stats.remaining;
+      document.getElementById("metricTotal").textContent = stats.total;
+      document.getElementById("metricCompleted").textContent = stats.completed;
+      document.getElementById("metricInProgress").textContent = stats.inProgress;
+      document.getElementById("metricNotStarted").textContent = stats.notStarted;
+      document.getElementById("showAllSubjectsBtn").classList.toggle("hidden", activeSubjectFilter === "all");
+
+      const wrap = document.getElementById("subjectCardsContainer");
+      wrap.className = subjects.length === 5
+        ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4"
+        : "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4";
+
+      wrap.innerHTML = subjects.map(sub => {
+        const s = stats.bySubject[sub.id];
+        const isActive = activeSubjectFilter === sub.id;
+        return `
+          <button type="button" onclick="toggleSubject('${sub.id}')" class="text-left w-full bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 transition-all duration-200 ${isActive ? `ring-2 ${sub.accent.ring} shadow-md` : 'hover:shadow-md hover:-translate-y-0.5'} flex flex-col justify-between gap-4">
+            <div class="flex items-start justify-between w-full">
+              <div class="w-10 h-10 rounded-xl ${sub.accent.bg} ${sub.accent.text} flex items-center justify-center">
+                <i data-lucide="${sub.icon}" class="w-5 h-5"></i>
+              </div>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full ${sub.accent.badge}">${s.percent}%</span>
+            </div>
+            <div class="w-full space-y-2">
+              <div class="flex items-baseline justify-between gap-2">
+                <h3 class="font-bold text-slate-900 dark:text-white text-sm sm:text-base truncate">${sub.name}</h3>
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 flex-shrink-0">${s.completed}/${s.total}</span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full ${sub.accent.bar} rounded-full transition-all duration-500" style="width:${s.percent}%"></div>
+              </div>
+            </div>
+          </button>`;
+      }).join("");
+    }
+
+    function renderChecklists() {
+      const sState = getStreamState(currentStream);
+      const subjects = STREAMS[currentStream].subjects.map(id => SUBJECTS[id]);
+      const container = document.getElementById("checklistsContainer");
+      let html = "";
+      let visibleCount = 0;
+
+      subjects.forEach(sub => {
+        if (activeSubjectFilter !== "all" && activeSubjectFilter !== sub.id) return;
+
+        const rows = sub.chapters.map((title, idx) => ({
+          title,
+          idx,
+          key: getChapterKey(sub.id, idx),
+          st: sState[getChapterKey(sub.id, idx)] || defaultChapterState()
+        })).filter(ch => {
+          if (searchQuery && !ch.title.toLowerCase().includes(searchQuery) && !sub.name.toLowerCase().includes(searchQuery)) return false;
+          if (activeStatusFilter === "completed" && !ch.st.done) return false;
+          if (activeStatusFilter === "pending" && ch.st.done) return false;
+          if (activeStatusFilter === "revision") {
+            const needsRev = (!ch.st.done && (ch.st.notesRead || ch.st.pyqsDone)) || (ch.st.done && !ch.st.revised) || ch.st.confidence === "low";
+            if (!needsRev) return false;
+          }
+          return true;
+        });
+
+        if (!rows.length) return;
+        visibleCount += rows.length;
+        const doneCount = sub.chapters.filter((_, idx) => (sState[getChapterKey(sub.id, idx)] || {}).done).length;
+
+        html += `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden fade-in">
+            <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between ${sub.accent.bg}">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-white dark:bg-slate-900 ${sub.accent.text} shadow-sm flex items-center justify-center">
+                  <i data-lucide="${sub.icon}" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h3 class="font-bold text-slate-900 dark:text-white">${sub.name}</h3>
+                  <p class="text-xs font-medium text-slate-500 dark:text-slate-400">${doneCount} of ${sub.chapters.length} chapters completed</p>
+                </div>
+              </div>
+            </div>
+            <div class="divide-y divide-slate-100 dark:divide-slate-800/80">
+              ${rows.map(ch => {
+                const isNoteOpen = openNoteKey === ch.key;
+                const confBadge = ch.st.confidence === "high"
+                  ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300">High</span>'
+                  : ch.st.confidence === "medium"
+                  ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/60 dark:text-amber-300">Med</span>'
+                  : ch.st.confidence === "low"
+                  ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-900/60 dark:text-rose-300">Low</span>'
+                  : "";
+
+                return `
+                  <div class="p-4 sm:px-5 transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-800/30">
+                    <div class="flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-4 justify-between">
+                      <div class="flex items-start sm:items-center gap-3.5 flex-1 min-w-0">
+                        <input type="checkbox" ${ch.st.done ? "checked" : ""} onchange="toggleField('${ch.key}', 'done', '${sub.id}')" class="mt-0.5 sm:mt-0 w-5 h-5 rounded-md border-slate-300 cursor-pointer accent-indigo-600" />
+                        <div class="flex flex-wrap items-center gap-2">
+                          <span class="text-xs font-bold text-slate-400 w-5">${String(ch.idx + 1).padStart(2, "0")}</span>
+                          <span class="text-sm sm:text-[15px] font-semibold ${ch.st.done ? "line-through text-slate-400 dark:text-slate-500" : "text-slate-800 dark:text-slate-100"}">${escapeHtml(ch.title)}</span>
+                          ${confBadge}
+                        </div>
+                      </div>
+
+                      <div class="flex flex-wrap items-center gap-2 pl-8 lg:pl-0">
+                        <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border ${ch.st.notesRead ? `${sub.accent.bg} ${sub.accent.text} ${sub.accent.border}` : "bg-white dark:bg-slate-900 text-slate-500 border-slate-200 dark:border-slate-700"}">
+                          <input type="checkbox" class="sr-only" ${ch.st.notesRead ? "checked" : ""} onchange="toggleField('${ch.key}', 'notesRead', '${sub.id}')" />
+                          <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                          <span>Notes</span>
+                        </label>
+
+                        ${sub.id === "physics" ? `
+                          <button type="button" onclick="openPhysicsPdf(${ch.idx})" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 border-indigo-200 dark:border-indigo-800/60 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 transition-colors">
+                            <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
+                            <span>PYQ PDF</span>
+                          </button>
+                          <label title="Mark PYQs completed" class="inline-flex items-center px-1.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border ${ch.st.pyqsDone ? `${sub.accent.bg} ${sub.accent.text} ${sub.accent.border}` : "bg-white dark:bg-slate-900 text-slate-400 border-slate-200 dark:border-slate-700"}">
+                            <input type="checkbox" class="sr-only" ${ch.st.pyqsDone ? "checked" : ""} onchange="toggleField('${ch.key}', 'pyqsDone', '${sub.id}')" />
+                            <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                          </label>
+                        ` : `
+                          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border ${ch.st.pyqsDone ? `${sub.accent.bg} ${sub.accent.text} ${sub.accent.border}` : "bg-white dark:bg-slate-900 text-slate-500 border-slate-200 dark:border-slate-700"}">
+                            <input type="checkbox" class="sr-only" ${ch.st.pyqsDone ? "checked" : ""} onchange="toggleField('${ch.key}', 'pyqsDone', '${sub.id}')" />
+                            <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+                            <span>PYQs</span>
+                          </label>
+                        `}
+
+                        <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border ${ch.st.revised ? `${sub.accent.bg} ${sub.accent.text} ${sub.accent.border}` : "bg-white dark:bg-slate-900 text-slate-500 border-slate-200 dark:border-slate-700"}">
+                          <input type="checkbox" class="sr-only" ${ch.st.revised ? "checked" : ""} onchange="toggleField('${ch.key}', 'revised', '${sub.id}')" />
+                          <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+                          <span>Revised</span>
+                        </label>
+
+                        <button type="button" onclick="toggleNote('${ch.key}')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border ${ch.st.note || isNoteOpen ? "bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-slate-900" : "bg-white dark:bg-slate-900 text-slate-500 border-slate-200 dark:border-slate-700"}">
+                          <i data-lucide="sticky-note" class="w-3.5 h-3.5"></i>
+                          <span class="hidden sm:inline">${ch.st.note ? "Note" : "Add Note"}</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    ${isNoteOpen ? `
+                      <div class="mt-3 pl-8 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row gap-3 items-start sm:items-center fade-in">
+                        <div class="flex items-center gap-1.5 flex-shrink-0">
+                          <span class="text-xs font-semibold text-slate-500 mr-1">Confidence:</span>
+                          <button type="button" onclick="setConfidence('${ch.key}', 'high')" class="px-2.5 py-1 rounded-md text-xs font-bold border ${ch.st.confidence === "high" ? "bg-emerald-600 text-white border-emerald-600" : "bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700"}">High</button>
+                          <button type="button" onclick="setConfidence('${ch.key}', 'medium')" class="px-2.5 py-1 rounded-md text-xs font-bold border ${ch.st.confidence === "medium" ? "bg-amber-500 text-white border-amber-500" : "bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700"}">Med</button>
+                          <button type="button" onclick="setConfidence('${ch.key}', 'low')" class="px-2.5 py-1 rounded-md text-xs font-bold border ${ch.st.confidence === "low" ? "bg-rose-600 text-white border-rose-600" : "bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700"}">Low</button>
+                        </div>
+                        <input type="text" value="${escapeHtml(ch.st.note)}" placeholder="Short reminder for this chapter..." oninput="saveNote('${ch.key}', this.value)" class="w-full sm:flex-1 px-3 py-1.5 text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+                      </div>
+                    ` : ""}
+                  </div>`;
+              }).join("")}
+            </div>
+          </div>`;
+      });
+
+      if (!visibleCount) {
+        html = `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-12 text-center">
+            <h3 class="text-base font-bold text-slate-800 dark:text-slate-100">No chapters match your filters</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Try clearing your search or switching status filters.</p>
+          </div>`;
+      }
+
+      container.innerHTML = html;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderTracker() {
+      if (!currentStream) return;
+      renderDashboard(computeStats(currentStream));
+      renderChecklists();
+    }
+
+    // Event bindings
+    document.getElementById("landingThemeToggle").addEventListener("click", toggleTheme);
+    document.getElementById("trackerThemeToggle").addEventListener("click", toggleTheme);
+
+    document.getElementById("switchStreamBtn").addEventListener("click", () => {
+      currentStream = null;
+      document.getElementById("trackerScreen").classList.add("hidden");
+      document.getElementById("streamSelectorScreen").classList.remove("hidden");
+      renderLandingBadges();
+      if (window.lucide) lucide.createIcons();
+    });
+
+    document.getElementById("showAllSubjectsBtn").addEventListener("click", () => {
+      activeSubjectFilter = "all";
+      renderTracker();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", e => {
+      searchQuery = e.target.value.trim().toLowerCase();
+      renderChecklists();
+    });
+
+    document.querySelectorAll(".status-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeStatusFilter = btn.dataset.status;
+        resetStatusButtons();
+        renderChecklists();
+      });
+    });
+
+    const resetModal = document.getElementById("resetModal");
+    document.getElementById("openResetModalBtn").addEventListener("click", () => {
+      document.getElementById("resetModalDesc").textContent =
+        `This will permanently clear all checked chapters, sub-milestones, confidence levels, and notes for ${STREAMS[currentStream].label}.`;
+      resetModal.classList.remove("hidden");
+      resetModal.classList.add("flex");
+    });
+
+    document.getElementById("cancelResetBtn").addEventListener("click", () => {
+      resetModal.classList.add("hidden");
+      resetModal.classList.remove("flex");
+    });
+
+    document.getElementById("confirmResetBtn").addEventListener("click", () => {
+      store[currentStream] = {};
+      openNoteKey = null;
+      saveStore();
+      resetModal.classList.add("hidden");
+      resetModal.classList.remove("flex");
+      renderTracker();
+      showToast(`${STREAMS[currentStream].label} progress reset.`, "rotate-ccw");
+    });
+
+    initTheme();
+    renderLandingBadges();
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>
