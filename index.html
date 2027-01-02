@@ -210,6 +210,14 @@
         </div>
 
         <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+          <button id="openTimetableBtn" type="button" onclick="openTimetableModal()" class="flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 rounded-lg transition-colors border border-indigo-200/70 dark:border-indigo-800/50">
+            <i data-lucide="calendar-clock" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Timetable</span>
+          </button>
+          <button id="openRewardsBtn" type="button" onclick="openRewardsModal()" class="flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 hover:bg-amber-100 dark:hover:bg-amber-900/60 rounded-lg transition-colors border border-amber-200/70 dark:border-amber-800/50">
+            <i data-lucide="trophy" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Rewards &amp; Reports</span>
+          </button>
           <button id="openResetModalBtn" type="button" class="flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 dark:hover:bg-rose-900/50 rounded-lg transition-colors border border-rose-200/60 dark:border-rose-800/40">
             <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
             <span class="hidden sm:inline">Reset</span>
@@ -354,6 +362,230 @@
       <div class="flex items-center justify-end gap-3 pt-2">
         <button id="cancelResetBtn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">Cancel</button>
         <button id="confirmResetBtn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition-colors shadow-sm shadow-rose-500/20">Yes, Reset Stream</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ==================== PERSONALIZED TIMETABLE BUILDER & EDITOR MODAL ==================== -->
+  <div id="timetableModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-sm p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-5xl w-full max-h-[92vh] flex flex-col border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden my-auto fade-in">
+      <!-- Modal Header -->
+      <div class="px-5 sm:px-7 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 bg-slate-50/80 dark:bg-slate-900/80">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+            <i data-lucide="calendar-clock" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">Personalized Study Timetable</h2>
+            <p id="ttStreamSubtitle" class="text-xs text-slate-500 dark:text-slate-400">Questionnaire-based planner &amp; live editable schedule</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="switchTimetableTab('wizard')" id="ttTabWizard" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition-colors">Questionnaire</button>
+          <button type="button" onclick="switchTimetableTab('schedule')" id="ttTabSchedule" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors">Editable Schedule</button>
+          <button type="button" onclick="closeTimetableModal()" class="p-2 rounded-lg text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors" aria-label="Close">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-5 sm:p-7 overflow-y-auto space-y-6 flex-1">
+        <!-- Step 1: Questionnaire -->
+        <div id="ttWizardPanel" class="space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="space-y-1.5">
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Hours / Day</label>
+              <input id="ttHoursPerDay" type="number" min="1" max="16" step="0.5" value="5" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl" />
+            </div>
+            <div class="space-y-1.5">
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Target Completion Date</label>
+              <input id="ttTargetDate" type="date" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl" />
+            </div>
+            <div class="space-y-1.5">
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Session Length (mins)</label>
+              <select id="ttSessionMins" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl">
+                <option value="45">45 min focus</option>
+                <option value="60">60 min focus</option>
+                <option value="90" selected>90 min deep block</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Preferred Study Time</label>
+              <select id="ttTimeOfDay" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl">
+                <option value="morning" selected>Morning (6:00 AM start)</option>
+                <option value="afternoon">Afternoon (1:00 PM start)</option>
+                <option value="evening">Evening (5:00 PM start)</option>
+              </select>
+            </div>
+            <div class="space-y-1.5">
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Include Buffer / Revision Days</label>
+              <select id="ttIncludeRevision" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl">
+                <option value="yes" selected>Yes — prioritize low-confidence &amp; pending</option>
+                <option value="pending_only">Only pending chapters</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Completed vs Pending Chapters (Synced with Tracker)</h3>
+              <span id="ttChapterSummary" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400"></span>
+            </div>
+            <div id="ttSubjectChecklist" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-64 overflow-y-auto pr-1"></div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200 dark:border-slate-800">
+            <p id="ttFeasibilityNote" class="text-xs font-semibold text-slate-500 dark:text-slate-400"></p>
+            <button type="button" onclick="generatePersonalizedTimetable()" class="px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 transition-colors shadow-sm">
+              Generate Personalized Timetable
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 2: Editable Schedule -->
+        <div id="ttSchedulePanel" class="hidden space-y-5">
+          <div class="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex-1 space-y-1.5">
+              <div class="flex items-center justify-between text-xs font-bold">
+                <span class="text-slate-600 dark:text-slate-300">Timetable Completion Progress</span>
+                <span id="ttProgressText" class="text-indigo-600 dark:text-indigo-400">0 / 0 slots done (0%)</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                <div id="ttProgressBar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width:0%"></div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 flex-shrink-0">
+              <button type="button" onclick="addCustomSlot()" class="px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 transition-colors">
+                + Add Slot
+              </button>
+              <button type="button" onclick="window.print()" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 transition-opacity">
+                Print
+              </button>
+            </div>
+          </div>
+
+          <div id="ttScheduleDays" class="space-y-4"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ==================== CHAPTER MCQ VERIFICATION MODAL ==================== -->
+  <div id="mcqModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden my-auto fade-in">
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 bg-indigo-50/70 dark:bg-indigo-950/40">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+            Thorough Chapter Check
+          </span>
+          <h3 id="mcqChapterTitle" class="text-lg font-extrabold text-slate-900 dark:text-white mt-0.5">Chapter Verification</h3>
+          <p id="mcqSubjectMeta" class="text-xs text-slate-500 dark:text-slate-400">Answer the 10 PYQ-style MCQs to verify mastery before marking done.</p>
+        </div>
+        <button type="button" onclick="closeMcqModal()" class="p-2 rounded-lg text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="mcqBody" class="p-6 overflow-y-auto space-y-5 flex-1"></div>
+
+      <div id="mcqFooter" class="px-6 py-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 flex flex-wrap items-center justify-between gap-3">
+        <div id="mcqEvalSummary" class="text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300"></div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeMcqModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200">Cancel</button>
+          <button id="mcqSubmitBtn" type="button" onclick="evaluateMcqQuiz()" class="px-5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm">Evaluate Answers</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ==================== REWARDS & REPORTS MODAL ==================== -->
+  <div id="rewardsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden my-auto fade-in">
+      <!-- Header -->
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 bg-gradient-to-r from-amber-50/90 to-indigo-50/70 dark:from-amber-950/40 dark:to-indigo-950/40">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-sm">
+            <i data-lucide="trophy" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">Rewards &amp; Study Reports</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">XP, streak, badges &amp; daily / weekly / monthly progress</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeRewardsModal()" class="p-2 rounded-lg text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Tabs -->
+      <div class="px-6 pt-4 pb-2 flex flex-wrap gap-2 border-b border-slate-100 dark:border-slate-800">
+        <button type="button" id="repTabRewards" onclick="switchRewardsTab('rewards')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-white">Rewards &amp; Badges</button>
+        <button type="button" id="repTabDaily" onclick="switchRewardsTab('daily')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">Daily Report</button>
+        <button type="button" id="repTabWeekly" onclick="switchRewardsTab('weekly')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">Weekly Report</button>
+        <button type="button" id="repTabMonthly" onclick="switchRewardsTab('monthly')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">Monthly Report</button>
+      </div>
+
+      <!-- Body -->
+      <div class="p-6 overflow-y-auto space-y-6 flex-1">
+        <!-- Rewards Panel -->
+        <div id="rewardsPanel" class="space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="rounded-2xl p-4 bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/70 dark:border-indigo-800/50">
+              <div class="text-xs font-bold text-indigo-700 dark:text-indigo-300 uppercase">Total XP</div>
+              <div id="rwTotalXp" class="text-3xl font-extrabold text-indigo-700 dark:text-indigo-300 mt-1">0</div>
+              <div id="rwLevelText" class="text-xs font-semibold text-slate-600 dark:text-slate-400 mt-1">Level 1 • Starter</div>
+            </div>
+            <div class="rounded-2xl p-4 bg-amber-50/70 dark:bg-amber-950/40 border border-amber-200/70 dark:border-amber-800/50">
+              <div class="text-xs font-bold text-amber-700 dark:text-amber-300 uppercase">Study Streak</div>
+              <div id="rwStreak" class="text-3xl font-extrabold text-amber-600 dark:text-amber-400 mt-1">0d</div>
+              <div class="text-xs font-semibold text-slate-600 dark:text-slate-400 mt-1">Consecutive active days</div>
+            </div>
+            <div class="rounded-2xl p-4 bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-800/50">
+              <div class="text-xs font-bold text-emerald-700 dark:text-emerald-300 uppercase">Badges Unlocked</div>
+              <div id="rwBadgeCount" class="text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">0/6</div>
+              <div class="text-xs font-semibold text-slate-600 dark:text-slate-400 mt-1">Keep completing chapters!</div>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span class="text-slate-600 dark:text-slate-300">Next Level Progress</span>
+              <span id="rwNextXpText" class="text-indigo-600 dark:text-indigo-400">0 / 200 XP</span>
+            </div>
+            <div class="w-full h-3 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div id="rwXpBar" class="h-full bg-gradient-to-r from-indigo-500 to-amber-500 rounded-full transition-all duration-300" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900 dark:text-white mb-3">Achievement Badges</h3>
+            <div id="rwBadgesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          </div>
+        </div>
+
+        <!-- Report Panel (shared for daily/weekly/monthly) -->
+        <div id="reportPanel" class="hidden space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 id="repTitle" class="text-lg font-extrabold text-slate-900 dark:text-white">Daily Report</h3>
+              <p id="repSubtitle" class="text-xs text-slate-500 dark:text-slate-400"></p>
+            </div>
+            <button type="button" onclick="window.print()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-900">Print Report</button>
+          </div>
+          <div id="repStatsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 p-4 bg-slate-50/70 dark:bg-slate-800/40">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">Activity Breakdown</h4>
+            <div id="repBreakdown" class="space-y-2.5 text-sm"></div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -1254,6 +1486,742 @@
 
     if (sessionStorage.getItem(SESSION_USER_KEY)) {
       showStreamSelector();
+    }
+
+
+    // ==================== PERSONALIZED TIMETABLE BUILDER & EDITOR ====================
+    const TIMETABLE_KEY = "scert_plustwo_timetable_v2";
+    let ttStore = loadTimetableStore();
+    let activeMcqContext = null;
+
+    // 10 PYQ-style MCQs per chapter (practical Kerala Plus Two / NCERT board level)
+    const CHAPTER_MCQ_BANK = {
+      "physics-0": [
+        { q: "SI unit of electric flux is:", opts: ["N m^2 C^-1", "N C^-1", "V m^-1", "J C^-1"], ans: 0, exp: "Flux = E.A has unit (N/C)(m^2)." },
+        { q: "Electric field inside a uniformly charged spherical shell is:", opts: ["Uniform and non-zero", "Zero", "Proportional to r", "Inversely proportional to r^2"], ans: 1, exp: "By Gauss's law, enclosed charge is zero inside." },
+        { q: "Minimum possible charge on an isolated object is:", opts: ["1 C", "1.6 x 10^-19 C", "9.1 x 10^-31 C", "3.2 x 10^-19 C"], ans: 1, exp: "Elementary charge e = 1.6 x 10^-19 C." },
+        { q: "Electric field lines due to a positive point charge are:", opts: ["Radially inward", "Radially outward", "Circular loops", "Parallel"], ans: 1, exp: "Field lines start on positive charges and go outward." },
+        { q: "Torque on an electric dipole in a uniform field E is:", opts: ["p . E", "p x E", "E x p", "p / E"], ans: 1, exp: "tau = p x E." },
+        { q: "Permittivity of free space (epsilon_0) has SI unit:", opts: ["C^2 N^-1 m^-2", "N m^2 C^-2", "F m^-1", "Both A and C"], ans: 3, exp: "Both C^2/(N m^2) and F/m are valid." },
+        { q: "Two electric field lines never intersect because:", opts: ["Charges repel", "Field has two directions at intersection", "Flux is conserved", "Potential is zero"], ans: 1, exp: "Intersection would imply two E vectors at one point." },
+        { q: "Force between two charges doubles if distance is:", opts: ["Doubled", "Halved", "Multiplied by sqrt(2)", "Reduced by 1/sqrt(2)"], ans: 3, exp: "F is proportional to 1/r^2." },
+        { q: "Net electric flux through a closed surface enclosing a dipole is:", opts: ["q / epsilon_0", "2q / epsilon_0", "Zero", "p / epsilon_0"], ans: 2, exp: "Net charge of a dipole is +q + (-q) = 0." },
+        { q: "Charging by induction requires:", opts: ["Physical contact", "Rubbing two bodies", "No physical contact", "High temperature"], ans: 2, exp: "Induction redistributes charge without contact." }
+      ],
+      "chemistry-0": [
+        { q: "Which unit of concentration is independent of temperature?", opts: ["Molarity", "Normality", "Molality", "Formality"], ans: 2, exp: "Molality uses mass of solvent, not volume." },
+        { q: "Henry's law relates solubility of a gas in liquid to:", opts: ["Temperature", "Partial pressure", "Molar mass", "Density"], ans: 1, exp: "p = K_H x." },
+        { q: "Which is NOT a colligative property?", opts: ["Osmotic pressure", "Elevation in boiling point", "Optical activity", "Depression in freezing point"], ans: 2, exp: "Optical activity depends on molecular structure, not solute count." },
+        { q: "van 't Hoff factor (i) for complete dissociation of K2SO4 is:", opts: ["1", "2", "3", "4"], ans: 2, exp: "K2SO4 gives 2 K+ + 1 SO4^2- = 3 ions." },
+        { q: "Azeotropes are mixtures that:", opts: ["Separate by simple distillation", "Boil at constant temperature", "Have zero vapor pressure", "Are always solids"], ans: 1, exp: "Azeotropes distill without change in composition." },
+        { q: "Osmosis is flow of solvent through SPM from:", opts: ["Higher to lower conc.", "Lower to higher conc.", "Equal conc.", "High to low temp."], ans: 1, exp: "Solvent moves from dilute (low conc.) to concentrated." },
+        { q: "Raoult's law applies to:", opts: ["Ideal solutions", "Colloids", "Suspensions", "Emulsions"], ans: 0, exp: "Ideal solutions obey Raoult's law across all concentrations." },
+        { q: "Elevation in boiling point Delta T_b equals:", opts: ["K_b m", "K_f m", "i K_b / m", "pi V"], ans: 0, exp: "Delta T_b = K_b * m (for non-electrolytes)." },
+        { q: "Reverse osmosis is used in:", opts: ["Desalination of sea water", "Electroplating", "Titration", "Sublimation"], ans: 0, exp: "Applying pressure > osmotic pressure pushes pure water out." },
+        { q: "For association of solute in benzene, van 't Hoff factor is:", opts: ["> 1", "< 1", "= 1", "= 0"], ans: 1, exp: "Fewer particles in solution means i < 1." }
+      ]
+    };
+
+    function getPyqMcqsForChapter(subjectId, idx, title) {
+      const key = `${subjectId}-${idx}`;
+      if (CHAPTER_MCQ_BANK[key]) return CHAPTER_MCQ_BANK[key];
+      const subName = SUBJECTS[subjectId]?.name || "Subject";
+      const bank = [
+        {
+          q: `[PYQ Pattern - ${subName}] Which step is most commonly required for full marks in "${title}" numericals?`,
+          opts: ["Writing only final number", "Formula + substitution + correct SI unit", "Drawing a decorative border", "Skipping given data"],
+          ans: 1,
+          exp: "Kerala board marking schemes award step marks for formula, substitution, and units."
+        },
+        {
+          q: `[PYQ Pattern - ${subName}] In "${title}", short-answer board questions most often test:`,
+          opts: ["Definitions, laws & key differences", "Unlisted research papers", "Obscure trivia", "Calculator hacks"],
+          ans: 0,
+          exp: "2-mark and 3-mark PYQs heavily focus on standard definitions, laws, and comparisons."
+        },
+        {
+          q: `[PYQ Pattern - ${subName}] Before moving past "${title}", which PYQ check is essential?`,
+          opts: ["Solving at least last 3–5 years' board questions", "Reading only the chapter heading", "Memorizing page numbers", "Ignoring diagrams"],
+          ans: 0,
+          exp: "Recurring board patterns show up clearly in recent PYQs."
+        },
+        {
+          q: `[PYQ Pattern - ${subName}] When a "${title}" question asks to "state and explain", you should:`,
+          opts: ["Give only a one-word answer", "State the rule clearly then give a brief example/equation", "Copy an unrelated formula", "Leave it for extra time"],
+          ans: 1,
+          exp: "Board examiners expect both the statement and supporting explanation/example."
+        },
+        {
+          q: `[PYQ Pattern - ${subName}] A common mistake in "${title}" board exams is:`,
+          opts: ["Unit conversion errors (e.g., cm to m, mL to L)", "Writing neat steps", "Checking signs", "Using standard symbols"],
+          ans: 0,
+          exp: "Converting prefixes before plugging into formulas prevents silly losses."
+        },
+        {
+          q: `[PYQ Pattern - ${subName}] Which revision aid works best for "${title}" during exam week?`,
+          opts: ["1-page formula/concept sheet + solved PYQs", "Starting a brand-new reference book", "Skipping graphs/diagrams", "Rote copying textbook lines"],
+          ans: 0,
+          exp: "Compact summaries paired with PYQs maximize recall."
+        },
+        {
+          q: `[PYQ Pattern - ${subName}] Labelled diagrams in "${title}" help mainly by:`,
+          opts: ["Earning diagram/visual marks and guiding equations", "Replacing calculations", "Shortening the exam", "Avoiding units"],
+          ans: 0,
+          exp: "Clear diagrams clarify setups and often carry dedicated marks."
+        },
+        {
+          q: `[PYQ Pattern - ${subName}] If a "${title}" MCQ gives two values with opposite signs, check:`,
+          opts: ["Direction / convention / reference state", "Font size", "Question number", "Page color"],
+          ans: 0,
+          exp: "Sign conventions decide between distractors in board MCQs."
+        },
+        {
+          q: `[PYQ Pattern - ${subName}] For 4/5-mark questions from "${title}", structure your answer with:`,
+          opts: ["Key principle, steps/derivation, final boxed result", "One long unspaced paragraph", "Only a sketch", "Guesswork"],
+          ans: 0,
+          exp: "Structured steps make evaluation fast and secure full credit."
+        },
+        {
+          q: `[PYQ Pattern - ${subName}] You are ready to check off "${title}" when you can:`,
+          opts: ["Recall core ideas & solve standard PYQs without hints", "Recognize the title only", "Read the summary once", "Skip numericals"],
+          ans: 0,
+          exp: "Unaided PYQ recall is the best board-readiness check."
+        }
+      ];
+      return bank;
+    }
+
+    function loadTimetableStore() {
+      try {
+        const raw = localStorage.getItem(TIMETABLE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { computer: null, biology: null };
+    }
+
+    function saveTimetableStore() {
+      try {
+        localStorage.setItem(TIMETABLE_KEY, JSON.stringify(ttStore));
+      } catch (e) {}
+    }
+
+    function defaultTargetDate() {
+      const d = new Date();
+      d.setDate(d.getDate() + 25);
+      return d.toISOString().slice(0, 10);
+    }
+
+    window.openTimetableModal = function() {
+      if (!currentStream) return;
+      const modal = document.getElementById("timetableModal");
+      const saved = ttStore[currentStream];
+      document.getElementById("ttStreamSubtitle").textContent =
+        `${STREAMS[currentStream].label} • 2 subjects mixed per day, generous chapter blocks & 10 PYQ MCQs`;
+      document.getElementById("ttHoursPerDay").value = saved?.hoursPerDay ?? 6;
+      document.getElementById("ttTargetDate").value = saved?.targetDate || defaultTargetDate();
+      document.getElementById("ttSessionMins").value = saved?.sessionMins ?? 90;
+      document.getElementById("ttTimeOfDay").value = saved?.timeOfDay || "morning";
+      document.getElementById("ttIncludeRevision").value = saved?.includeRevision || "yes";
+
+      renderTimetableQuestionnaire();
+      renderTimetableSchedule();
+      switchTimetableTab(saved && saved.days && saved.days.length ? "schedule" : "wizard");
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      if (window.lucide) lucide.createIcons();
+    };
+
+    window.closeTimetableModal = function() {
+      const modal = document.getElementById("timetableModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
+
+    window.switchTimetableTab = function(tab) {
+      const isWizard = tab === "wizard";
+      document.getElementById("ttWizardPanel").classList.toggle("hidden", !isWizard);
+      document.getElementById("ttSchedulePanel").classList.toggle("hidden", isWizard);
+      document.getElementById("ttTabWizard").className = isWizard
+        ? "px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition-colors"
+        : "px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors";
+      document.getElementById("ttTabSchedule").className = !isWizard
+        ? "px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition-colors"
+        : "px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors";
+    };
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function renderTimetableQuestionnaire() {
+      const sState = getStreamState(currentStream);
+      const subjects = STREAMS[currentStream].subjects.map(id => SUBJECTS[id]);
+      const wrap = document.getElementById("ttSubjectChecklist");
+      let totalCh = 0, doneCh = 0;
+
+      wrap.innerHTML = subjects.map(sub => {
+        const rows = sub.chapters.map((title, idx) => {
+          const key = getChapterKey(sub.id, idx);
+          const st = sState[key] || defaultChapterState();
+          totalCh++;
+          if (st.done) doneCh++;
+          return `
+            <label class="flex items-center gap-2 text-xs py-1 px-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+              <input type="checkbox" ${st.done ? "checked" : ""} onchange="toggleField('${key}', 'done', '${sub.id}'); renderTimetableQuestionnaire();" class="rounded accent-indigo-600" />
+              <span class="${st.done ? "line-through text-slate-400" : "text-slate-700 dark:text-slate-200"} truncate">${escapeHtml(title)}</span>
+            </label>`;
+        }).join("");
+
+        return `
+          <div class="rounded-xl border border-slate-200 dark:border-slate-800 p-3 bg-slate-50/60 dark:bg-slate-800/40">
+            <div class="text-xs font-bold ${sub.accent.text} mb-1.5">${sub.name}</div>
+            <div class="space-y-0.5">${rows}</div>
+          </div>`;
+      }).join("");
+
+      document.getElementById("ttChapterSummary").textContent = `${doneCh} completed • ${totalCh - doneCh} pending`;
+      const hours = Math.max(1, parseFloat(document.getElementById("ttHoursPerDay").value) || 6);
+      const targetStr = document.getElementById("ttTargetDate").value;
+      const daysAvail = targetStr
+        ? Math.max(1, Math.ceil((new Date(targetStr + "T00:00:00") - new Date(new Date().toDateString())) / 86400000))
+        : 14;
+      const availHrs = (daysAvail * hours).toFixed(1);
+      const neededHrs = ((totalCh - doneCh) * 2.5).toFixed(1);
+      document.getElementById("ttFeasibilityNote").textContent =
+        `Available: ~${availHrs} hrs across ${daysAvail} days • Generous pending load: ~${neededHrs} hrs`;
+    }
+
+    window.generatePersonalizedTimetable = function() {
+      const sState = getStreamState(currentStream);
+      const hoursPerDay = Math.max(1, Math.min(16, parseFloat(document.getElementById("ttHoursPerDay").value) || 6));
+      const sessionMins = parseInt(document.getElementById("ttSessionMins").value, 10) || 90;
+      const timeOfDay = document.getElementById("ttTimeOfDay").value;
+      const includeRevision = document.getElementById("ttIncludeRevision").value;
+      const targetStr = document.getElementById("ttTargetDate").value || defaultTargetDate();
+
+      const today = new Date(new Date().toDateString());
+      const target = new Date(targetStr + "T00:00:00");
+      const numDays = Math.max(1, Math.min(90, Math.ceil((target - today) / 86400000)));
+      const slotsPerDay = Math.max(2, Math.round((hoursPerDay * 60) / sessionMins));
+
+      // Per-subject chapter queues (generous 2 blocks/chapter, 3 if low confidence)
+      const buckets = {};
+      const streamSubs = STREAMS[currentStream].subjects;
+      streamSubs.forEach(subId => {
+        const sub = SUBJECTS[subId];
+        const items = [];
+        sub.chapters.forEach((title, idx) => {
+          const st = sState[getChapterKey(subId, idx)] || defaultChapterState();
+          if (!st.done) {
+            const blocks = st.confidence === "low" ? 3 : 2;
+            for (let b = 0; b < blocks; b++) {
+              items.push({
+                subjectId: subId,
+                subjectName: sub.name,
+                chapterIdx: idx,
+                title: b === 0 ? `${title} (Core & PYQs)` : `${title} (Numericals & Past Papers)`,
+                mins: sessionMins
+              });
+            }
+          } else if (includeRevision === "yes" && (!st.revised || st.confidence === "low")) {
+            items.push({
+              subjectId: subId,
+              subjectName: sub.name,
+              chapterIdx: idx,
+              title: `${title} (PYQ Revision)`,
+              mins: sessionMins
+            });
+          }
+        });
+        buckets[subId] = items;
+      });
+
+      // Pair 2 subjects per day so the user mixes 2 subjects every day instead of finishing one subject at a time
+      const pairs = [];
+      for (let i = 0; i < streamSubs.length; i += 2) {
+        if (i + 1 < streamSubs.length) {
+          pairs.push([streamSubs[i], streamSubs[i + 1]]);
+        } else {
+          pairs.push([streamSubs[i], streamSubs[0]]);
+        }
+      }
+
+      const startHour = timeOfDay === "morning" ? 6 : timeOfDay === "afternoon" ? 13 : 17;
+      const days = [];
+
+      for (let d = 0; d < numDays; d++) {
+        const dateObj = new Date(today);
+        dateObj.setDate(today.getDate() + d);
+        const label = dateObj.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+        const [subA, subB] = pairs[d % pairs.length];
+        const dayPair = shuffleArray([subA, subB]);
+        const slots = [];
+
+        for (let s = 0; s < slotsPerDay; s++) {
+          const slotStart = new Date(dateObj);
+          slotStart.setHours(startHour, 0, 0, 0);
+          slotStart.setMinutes(slotStart.getMinutes() + s * (sessionMins + 15));
+          const timeLabel = slotStart.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+          const chosenSubId = dayPair[s % 2];
+          let item = buckets[chosenSubId]?.shift();
+          if (!item) {
+            const fallbackId = streamSubs.find(id => buckets[id] && buckets[id].length);
+            item = fallbackId ? buckets[fallbackId].shift() : null;
+          }
+
+          if (item) {
+            slots.push({
+              id: `slot-${d}-${s}-${Date.now()}`,
+              time: timeLabel,
+              subjectId: item.subjectId,
+              subjectName: item.subjectName,
+              chapterIdx: item.chapterIdx,
+              topic: item.title,
+              mins: item.mins,
+              done: false,
+              verifiedScore: null
+            });
+          } else {
+            slots.push({
+              id: `slot-${d}-${s}-${Date.now()}`,
+              time: timeLabel,
+              subjectId: chosenSubId,
+              subjectName: SUBJECTS[chosenSubId].name,
+              chapterIdx: 0,
+              topic: "Buffer: Mixed PYQ Practice",
+              mins: sessionMins,
+              done: false,
+              verifiedScore: null
+            });
+          }
+        }
+        days.push({
+          dateLabel: label,
+          iso: dateObj.toISOString().slice(0, 10),
+          pairLabel: `${SUBJECTS[dayPair[0]].name} + ${SUBJECTS[dayPair[1]].name}`,
+          slots
+        });
+      }
+
+      ttStore[currentStream] = { hoursPerDay, targetDate: targetStr, sessionMins, timeOfDay, includeRevision, days };
+      saveTimetableStore();
+      renderTimetableSchedule();
+      switchTimetableTab("schedule");
+      showToast("Timetable generated with 2 subjects mixed per day!");
+    };
+
+    function renderTimetableSchedule() {
+      const saved = ttStore[currentStream];
+      const container = document.getElementById("ttScheduleDays");
+      if (!saved || !saved.days || !saved.days.length) {
+        container.innerHTML = `<div class="text-center py-10 text-sm text-slate-500">No timetable generated yet. Fill the questionnaire and click Generate.</div>`;
+        return;
+      }
+
+      let totalSlots = 0, doneSlots = 0;
+      container.innerHTML = saved.days.map((day, dIdx) => {
+        const daySlotsHtml = day.slots.map((slot, sIdx) => {
+          totalSlots++;
+          if (slot.done) doneSlots++;
+          const sub = SUBJECTS[slot.subjectId] || SUBJECTS.physics;
+          const badge = slot.verifiedScore
+            ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300">PYQ ${slot.verifiedScore}</span>`
+            : "";
+          return `
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+              <input type="checkbox" ${slot.done ? "checked" : ""} onchange="handleTimetableCheck(${dIdx}, ${sIdx}, this.checked)" class="w-4 h-4 accent-indigo-600 cursor-pointer" />
+              <span class="text-xs font-bold text-slate-500 w-20 flex-shrink-0">${escapeHtml(slot.time)}</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${sub.accent.badge} flex-shrink-0">${escapeHtml(slot.subjectName)}</span>
+              <span class="text-[10px] font-semibold text-slate-400 flex-shrink-0">${slot.mins || 90}m</span>
+              <input type="text" value="${escapeHtml(slot.topic)}" onchange="editTimetableSlot(${dIdx}, ${sIdx}, this.value)" class="flex-1 text-xs sm:text-sm font-medium bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 ${slot.done ? "line-through text-slate-400" : ""}" />
+              ${badge}
+              <button type="button" onclick="openMcqForSlot(${dIdx}, ${sIdx})" class="px-2 py-1 rounded-lg text-[11px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100">10 PYQs</button>
+              <button type="button" onclick="deleteTimetableSlot(${dIdx}, ${sIdx})" class="p-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded-lg" title="Remove slot">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>`;
+        }).join("");
+
+        return `
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 p-4 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">Day ${dIdx + 1} • ${escapeHtml(day.dateLabel)}</h4>
+                ${day.pairLabel ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-300">${escapeHtml(day.pairLabel)}</span>` : ""}
+              </div>
+              <span class="text-xs font-semibold text-slate-500">${day.slots.filter(x => x.done).length}/${day.slots.length} done</span>
+            </div>
+            <div class="space-y-2">${daySlotsHtml}</div>
+          </div>`;
+      }).join("");
+
+      const pct = totalSlots ? Math.round((doneSlots / totalSlots) * 100) : 0;
+      document.getElementById("ttProgressText").textContent = `${doneSlots} / ${totalSlots} slots done (${pct}%)`;
+      document.getElementById("ttProgressBar").style.width = `${pct}%`;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    window.handleTimetableCheck = function(dIdx, sIdx, checked) {
+      const slot = ttStore[currentStream]?.days?.[dIdx]?.slots?.[sIdx];
+      if (!slot) return;
+      if (!checked) {
+        slot.done = false;
+        saveTimetableStore();
+        renderTimetableSchedule();
+        return;
+      }
+      renderTimetableSchedule();
+      openMcqForSlot(dIdx, sIdx);
+    };
+
+    window.openMcqForSlot = function(dIdx, sIdx) {
+      const slot = ttStore[currentStream]?.days?.[dIdx]?.slots?.[sIdx];
+      if (!slot) return;
+      const questions = getPyqMcqsForChapter(slot.subjectId, slot.chapterIdx || 0, slot.topic);
+      activeMcqContext = { dIdx, sIdx, questions, evaluated: false };
+
+      document.getElementById("mcqChapterTitle").textContent = slot.topic;
+      document.getElementById("mcqSubjectMeta").textContent = `${slot.subjectName} • Answer all ${questions.length} PYQ-style MCQs (need >= 7/10 to mark done)`;
+      document.getElementById("mcqEvalSummary").textContent = "";
+      document.getElementById("mcqSubmitBtn").textContent = "Evaluate Answers";
+
+      const body = document.getElementById("mcqBody");
+      body.innerHTML = questions.map((item, qIdx) => `
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-3 bg-slate-50/50 dark:bg-slate-800/40" id="mcqCard-${qIdx}">
+          <p class="text-sm font-bold text-slate-900 dark:text-white">Q${qIdx + 1}. ${escapeHtml(item.q)}</p>
+          <div class="space-y-2">
+            ${item.opts.map((opt, oIdx) => `
+              <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 cursor-pointer text-xs sm:text-sm">
+                <input type="radio" name="mcqQ${qIdx}" value="${oIdx}" class="accent-indigo-600" />
+                <span>${escapeHtml(opt)}</span>
+              </label>
+            `).join("")}
+          </div>
+          <p id="mcqExp-${qIdx}" class="hidden text-xs font-semibold pt-1"></p>
+        </div>
+      `).join("");
+
+      const modal = document.getElementById("mcqModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      if (window.lucide) lucide.createIcons();
+    };
+
+    window.evaluateMcqQuiz = function() {
+      if (!activeMcqContext) return;
+      const { dIdx, sIdx, questions } = activeMcqContext;
+      let correct = 0;
+      let unanswered = 0;
+
+      questions.forEach((item, qIdx) => {
+        const chosen = document.querySelector(`input[name="mcqQ${qIdx}"]:checked`);
+        const expEl = document.getElementById(`mcqExp-${qIdx}`);
+        const card = document.getElementById(`mcqCard-${qIdx}`);
+        expEl.classList.remove("hidden");
+
+        if (!chosen) {
+          unanswered++;
+          expEl.className = "text-xs font-semibold pt-1 text-amber-600 dark:text-amber-400";
+          expEl.textContent = `Unanswered • Answer: ${item.opts[item.ans]} — ${item.exp}`;
+          return;
+        }
+        const val = parseInt(chosen.value, 10);
+        if (val === item.ans) {
+          correct++;
+          card.classList.add("border-emerald-400");
+          expEl.className = "text-xs font-semibold pt-1 text-emerald-600 dark:text-emerald-400";
+          expEl.textContent = `Correct! ${item.exp}`;
+        } else {
+          card.classList.add("border-rose-400");
+          expEl.className = "text-xs font-semibold pt-1 text-rose-600 dark:text-rose-400";
+          expEl.textContent = `Incorrect (Answer: ${item.opts[item.ans]}). ${item.exp}`;
+        }
+      });
+
+      const passThreshold = Math.ceil(questions.length * 0.7);
+      const passed = correct >= passThreshold && unanswered === 0;
+      const summary = document.getElementById("mcqEvalSummary");
+      const slot = ttStore[currentStream]?.days?.[dIdx]?.slots?.[sIdx];
+
+      if (passed && slot) {
+        slot.done = true;
+        slot.verifiedScore = `${correct}/${questions.length}`;
+        saveTimetableStore();
+        renderTimetableSchedule();
+        summary.innerHTML = `<span class="text-emerald-600 dark:text-emerald-400">Passed (${correct}/${questions.length}) — Slot marked completed!</span>`;
+        document.getElementById("mcqSubmitBtn").textContent = "Done";
+        document.getElementById("mcqSubmitBtn").onclick = closeMcqModal;
+        showToast(`Verified ${correct}/${questions.length} — chapter marked done!`);
+      } else {
+        summary.innerHTML = `<span class="text-rose-600 dark:text-rose-400">Score: ${correct}/${questions.length} (need ${passThreshold}/${questions.length}) — Revise &amp; retry.</span>`;
+      }
+    };
+
+    window.closeMcqModal = function() {
+      const modal = document.getElementById("mcqModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      activeMcqContext = null;
+      document.getElementById("mcqSubmitBtn").textContent = "Evaluate Answers";
+      document.getElementById("mcqSubmitBtn").onclick = evaluateMcqQuiz;
+    };
+
+    window.editTimetableSlot = function(dIdx, sIdx, val) {
+      const slot = ttStore[currentStream]?.days?.[dIdx]?.slots?.[sIdx];
+      if (!slot) return;
+      slot.topic = val;
+      saveTimetableStore();
+    };
+
+    window.deleteTimetableSlot = function(dIdx, sIdx) {
+      const day = ttStore[currentStream]?.days?.[dIdx];
+      if (!day) return;
+      day.slots.splice(sIdx, 1);
+      saveTimetableStore();
+      renderTimetableSchedule();
+    };
+
+    window.addCustomSlot = function() {
+      const saved = ttStore[currentStream];
+      if (!saved || !saved.days || !saved.days.length) return;
+      const subIds = STREAMS[currentStream].subjects;
+      const randSubId = subIds[Math.floor(Math.random() * subIds.length)];
+      saved.days[0].slots.push({
+        id: "custom-" + Date.now(),
+        time: "Custom",
+        subjectId: randSubId,
+        subjectName: SUBJECTS[randSubId].name,
+        chapterIdx: 0,
+        topic: "Custom PYQ practice block",
+        mins: saved.sessionMins || 90,
+        done: false,
+        verifiedScore: null
+      });
+      saveTimetableStore();
+      renderTimetableSchedule();
+    };
+
+
+    // ==================== IN-APP REWARDS & DAILY/WEEKLY/MONTHLY REPORTS ====================
+    const ACTIVITY_KEY = "scert_plustwo_activity_log_v1";
+    let activityLog = loadActivityLog();
+
+    function loadActivityLog() {
+      try {
+        const raw = localStorage.getItem(ACTIVITY_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { events: [] }; // { date: 'YYYY-MM-DD', type: 'chapter'|'mcq'|'slot'|'milestone', xp: number, label: string }
+    }
+
+    function saveActivityLog() {
+      try {
+        localStorage.setItem(ACTIVITY_KEY, JSON.stringify(activityLog));
+      } catch (e) {}
+    }
+
+    function todayIso() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function recordRewardEvent(type, xp, label) {
+      activityLog.events.push({
+        date: todayIso(),
+        ts: Date.now(),
+        type,
+        xp,
+        label
+      });
+      saveActivityLog();
+    }
+
+    // Hook into toggleField to award XP for chapters & milestones
+    const _origToggleField = window.toggleField;
+    window.toggleField = function(key, field, subjectId) {
+      const sState = getStreamState(currentStream);
+      const before = sState[key] ? sState[key][field] : false;
+      _origToggleField(key, field, subjectId);
+      const after = (getStreamState(currentStream)[key] || {})[field];
+      if (!before && after) {
+        if (field === "done") {
+          recordRewardEvent("chapter", 50, `Completed chapter in ${SUBJECTS[subjectId]?.name || subjectId}`);
+          showToast("+50 XP! Chapter completed 🎉", "trophy");
+        } else {
+          recordRewardEvent("milestone", 15, `Marked ${field} in ${SUBJECTS[subjectId]?.name || subjectId}`);
+        }
+      }
+    };
+
+    // Hook into evaluateMcqQuiz to award XP on passing 10 PYQ MCQs
+    const _origEvaluateMcqQuiz = window.evaluateMcqQuiz;
+    window.evaluateMcqQuiz = function() {
+      const beforeDone = activeMcqContext
+        ? ttStore[currentStream]?.days?.[activeMcqContext.dIdx]?.slots?.[activeMcqContext.sIdx]?.done
+        : false;
+      _origEvaluateMcqQuiz();
+      const afterDone = activeMcqContext
+        ? ttStore[currentStream]?.days?.[activeMcqContext.dIdx]?.slots?.[activeMcqContext.sIdx]?.done
+        : false;
+      if (!beforeDone && afterDone) {
+        recordRewardEvent("mcq", 40, "Passed 10 PYQ MCQ check");
+        recordRewardEvent("slot", 30, "Completed timetable slot");
+      }
+    };
+
+    function computeStreak() {
+      const daysSet = new Set(activityLog.events.map(e => e.date));
+      let streak = 0;
+      const d = new Date();
+      for (let i = 0; i < 365; i++) {
+        const iso = d.toISOString().slice(0, 10);
+        if (daysSet.has(iso)) {
+          streak++;
+          d.setDate(d.getDate() - 1);
+        } else {
+          if (i === 0) { d.setDate(d.getDate() - 1); continue; }
+          break;
+        }
+      }
+      return streak;
+    }
+
+    function getLevelInfo(xp) {
+      const level = Math.floor(xp / 200) + 1;
+      const names = ["Starter", "Consistent", "Scholar", "Topper", "Board Ace", "Legend"];
+      const title = names[Math.min(names.length - 1, level - 1)];
+      const inLevel = xp % 200;
+      return { level, title, inLevel, pct: Math.round((inLevel / 200) * 100) };
+    }
+
+    function getBadges(totalXp, streak, stats) {
+      const mcqPassed = activityLog.events.filter(e => e.type === "mcq").length;
+      return [
+        { name: "First Step", desc: "Complete your 1st chapter", icon: "footprints", unlocked: stats.completed >= 1 },
+        { name: "PYQ Challenger", desc: "Pass 1 MCQ check", icon: "shield-check", unlocked: mcqPassed >= 1 },
+        { name: "3-Day Streak", desc: "Study 3 days in a row", icon: "flame", unlocked: streak >= 3 },
+        { name: "Halfway Hero", desc: "Reach 50% syllabus", icon: "medal", unlocked: stats.percent >= 50 },
+        { name: "XP Hunter", desc: "Earn 500+ total XP", icon: "zap", unlocked: totalXp >= 500 },
+        { name: "Board Ready", desc: "Reach 100% syllabus", icon: "crown", unlocked: stats.percent === 100 }
+      ];
+    }
+
+    window.openRewardsModal = function() {
+      const modal = document.getElementById("rewardsModal");
+      renderRewardsView();
+      switchRewardsTab("rewards");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      if (window.lucide) lucide.createIcons();
+    };
+
+    window.closeRewardsModal = function() {
+      const modal = document.getElementById("rewardsModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
+
+    window.switchRewardsTab = function(tab) {
+      const tabs = {
+        rewards: "repTabRewards",
+        daily: "repTabDaily",
+        weekly: "repTabWeekly",
+        monthly: "repTabMonthly"
+      };
+      Object.entries(tabs).forEach(([k, id]) => {
+        const active = k === tab;
+        document.getElementById(id).className = active
+          ? "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-white"
+          : "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200";
+      });
+      document.getElementById("rewardsPanel").classList.toggle("hidden", tab !== "rewards");
+      document.getElementById("reportPanel").classList.toggle("hidden", tab === "rewards");
+      if (tab === "rewards") renderRewardsView();
+      else renderPeriodReport(tab);
+      if (window.lucide) lucide.createIcons();
+    };
+
+    function renderRewardsView() {
+      const totalXp = activityLog.events.reduce((s, e) => s + (e.xp || 0), 0);
+      const streak = computeStreak();
+      const stats = currentStream ? computeStats(currentStream) : { completed: 0, percent: 0 };
+      const lvl = getLevelInfo(totalXp);
+      const badges = getBadges(totalXp, streak, stats);
+      const unlockedCount = badges.filter(b => b.unlocked).length;
+
+      document.getElementById("rwTotalXp").textContent = totalXp;
+      document.getElementById("rwLevelText").textContent = `Level ${lvl.level} • ${lvl.title}`;
+      document.getElementById("rwStreak").textContent = `${streak}d`;
+      document.getElementById("rwBadgeCount").textContent = `${unlockedCount}/${badges.length}`;
+      document.getElementById("rwNextXpText").textContent = `${lvl.inLevel} / 200 XP`;
+      document.getElementById("rwXpBar").style.width = `${lvl.pct}%`;
+
+      document.getElementById("rwBadgesGrid").innerHTML = badges.map(b => `
+        <div class="rounded-2xl border p-4 flex items-start gap-3 ${b.unlocked ? "border-amber-300 bg-amber-50/70 dark:bg-amber-950/30 dark:border-amber-700" : "border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 opacity-65"}">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${b.unlocked ? "bg-amber-500 text-white" : "bg-slate-200 dark:bg-slate-700 text-slate-500"}">
+            <i data-lucide="${b.icon}" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="text-sm font-bold text-slate-900 dark:text-white">${b.name}</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400">${b.desc}</div>
+            <div class="text-[10px] font-bold uppercase mt-1 ${b.unlocked ? "text-emerald-600 dark:text-emerald-400" : "text-slate-400"}">${b.unlocked ? "Unlocked" : "Locked"}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderPeriodReport(period) {
+      const daysBack = period === "daily" ? 1 : period === "weekly" ? 7 : 30;
+      const cutoff = new Date();
+      cutoff.setDate(cutoff.getDate() - (daysBack - 1));
+      const cutoffIso = cutoff.toISOString().slice(0, 10);
+      const filtered = activityLog.events.filter(e => e.date >= cutoffIso);
+
+      const xp = filtered.reduce((s, e) => s + (e.xp || 0), 0);
+      const chapters = filtered.filter(e => e.type === "chapter").length;
+      const mcqs = filtered.filter(e => e.type === "mcq").length;
+      const slots = filtered.filter(e => e.type === "slot").length;
+
+      const titles = { daily: "Daily Report (Today)", weekly: "Weekly Report (Last 7 Days)", monthly: "Monthly Report (Last 30 Days)" };
+      document.getElementById("repTitle").textContent = titles[period];
+      document.getElementById("repSubtitle").textContent = `From ${cutoffIso} to ${todayIso()} • ${filtered.length} logged activities`;
+
+      document.getElementById("repStatsGrid").innerHTML = `
+        <div class="rounded-xl p-3.5 bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/60 dark:border-indigo-800/50">
+          <div class="text-xs font-bold text-indigo-600 dark:text-indigo-300">XP Earned</div>
+          <div class="text-2xl font-extrabold text-indigo-700 dark:text-indigo-300">${xp}</div>
+        </div>
+        <div class="rounded-xl p-3.5 bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-800/50">
+          <div class="text-xs font-bold text-emerald-600 dark:text-emerald-300">Chapters Done</div>
+          <div class="text-2xl font-extrabold text-emerald-700 dark:text-emerald-300">${chapters}</div>
+        </div>
+        <div class="rounded-xl p-3.5 bg-amber-50/70 dark:bg-amber-950/40 border border-amber-200/60 dark:border-amber-800/50">
+          <div class="text-xs font-bold text-amber-600 dark:text-amber-300">MCQ Checks</div>
+          <div class="text-2xl font-extrabold text-amber-700 dark:text-amber-300">${mcqs}</div>
+        </div>
+        <div class="rounded-xl p-3.5 bg-rose-50/70 dark:bg-rose-950/40 border border-rose-200/60 dark:border-rose-800/50">
+          <div class="text-xs font-bold text-rose-600 dark:text-rose-300">Slots Finished</div>
+          <div class="text-2xl font-extrabold text-rose-700 dark:text-rose-300">${slots}</div>
+        </div>
+      `;
+
+      const br = document.getElementById("repBreakdown");
+      if (!filtered.length) {
+        br.innerHTML = `<p class="text-xs text-slate-500">No activity recorded in this period yet. Check off a chapter or pass a 10-PYQ MCQ check to start earning XP!</p>`;
+      } else {
+        br.innerHTML = filtered.slice(-15).reverse().map(e => `
+          <div class="flex items-center justify-between gap-2 py-1.5 border-b border-slate-200/60 dark:border-slate-700/50 last:border-0 text-xs">
+            <span class="font-medium text-slate-700 dark:text-slate-200">${escapeHtml(e.label)}</span>
+            <span class="flex-shrink-0 text-slate-400">${e.date} • <strong class="text-indigo-600 dark:text-indigo-400">+${e.xp} XP</strong></span>
+          </div>
+        `).join("");
+      }
     }
 
     if (window.lucide) lucide.createIcons();
